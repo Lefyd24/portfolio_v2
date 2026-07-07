@@ -20,7 +20,7 @@ export const SITE = {
     name: 'Lefteris Fthenos',
     bio: {
       en: 'Full stack developer and analytics lead — shipping Django, FastAPI, and Power BI solutions for teams worldwide.',
-      el: 'Full stack developer και analytics lead — παραδίδω λύσεις Django, FastAPI και Power BI για ομάδες παγκοσμίως.',
+      el: 'Full stack developer και analytics lead — λύσεις Django, FastAPI και Power BI για ομάδες παγκοσμίως.',
     },
     image: '/public/og-image.png',
     links: {
@@ -106,7 +106,7 @@ export const SITE = {
       updated: 'Ενημέρωση',
       featuredBadge: 'Featured',
       listTitle: 'Ροή',
-      listSubtitle: 'Το προσωπικό μου αποθετήριο ιδεών, άρθρων και σημειώσεων.',
+      listSubtitle: 'Το προσωπικό μου αποθετήριο ιδεών, άρθρων και σκέψεων.',
       listFeatured: 'Featured',
       listAll: 'Όλες οι δημοσιεύσεις',
       tagPostsTagged: (tag) => `Δημοσιεύσεις με ετικέτα «${tag}»`,

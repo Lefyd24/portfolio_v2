@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Lefteris Fthenos — Ροή</title>
+    <link>https://www.fthenos.work/el/feed/</link>
+    <description>Το προσωπικό μου αποθετήριο ιδεών, άρθρων και σκέψεων.</description>
+    <language>el</language>
+    <lastBuildDate>Tue, 07 Jul 2026 13:37:57 GMT</lastBuildDate>
+    <atom:link href="https://www.fthenos.work/el/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>LLM - Ηχώ που μπερδεύουμε με Φωνή</title>
+      <link>https://www.fthenos.work/el/feed/llm_the_echo_we_confuse_to_be_a_voice/</link>
+      <guid isPermaLink="true">https://www.fthenos.work/el/feed/llm_the_echo_we_confuse_to_be_a_voice/</guid>
+      <pubDate>Tue, 07 Jul 2026 00:00:00 GMT</pubDate>
+      <description>Το AI δεν σκέφτεται, δεν νιώθει, δεν έχει συνείδηση. Κι όμως, του μιλάμε, το εμπιστευόμαστε, νιώθουμε οικεία. Μια ματιά στο γιατί η ανθρώπινη φύση μπερδεύει την ηχώ με φωνή — και γιατί αυτό δεν είναι ούτε λάθος ούτε παράδοξο.</description>
+    </item>
+    <item>
+      <title>Γιατί η αυτοματοποίηση δεν είναι πλέον προαιρετική για τον κλάδο της ελληνικής φιλοξενίας</title>
+      <link>https://www.fthenos.work/el/feed/why_automation_is_necessary_in_greek_hospitality/</link>
+      <guid isPermaLink="true">https://www.fthenos.work/el/feed/why_automation_is_necessary_in_greek_hospitality/</guid>
+      <pubDate>Sun, 22 Mar 2026 00:00:00 GMT</pubDate>
+      <description>80.000 εποχιακές θέσεις εργασίας παραμένουν κενές. Το μόνιμο διοικητικό προσωπικό είναι κατακλυσμένο από δουλειά. Διεθνείς αλυσίδες ξενοδοχείων εγκαθίστανται με ταχύς ρυθμούς. Το 2026, τα ελληνικά ξενοδοχεία χρειάζονται αυτοματοποίηση για να αποτρέψουν την κατάρρευση των διοικητικών υπηρεσιών υπό το βάρος του χάους που επικρατεί στην πρώτη γραμμή.</description>
+    </item>
+  </channel>
+</rss>

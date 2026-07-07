@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Lefteris Fthenos — Feed</title>
+    <link>https://www.fthenos.work/feed/</link>
+    <description>My personal repository of ideas, articles and notes.</description>
+    <language>en</language>
+    <lastBuildDate>Tue, 07 Jul 2026 13:37:57 GMT</lastBuildDate>
+    <atom:link href="https://www.fthenos.work/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>LLM — The Echo we confuse to be a Voice</title>
+      <link>https://www.fthenos.work/feed/llm_the_echo_we_confuse_to_be_a_voice/</link>
+      <guid isPermaLink="true">https://www.fthenos.work/feed/llm_the_echo_we_confuse_to_be_a_voice/</guid>
+      <pubDate>Tue, 07 Jul 2026 00:00:00 GMT</pubDate>
+      <description>AI doesn't think, doesn't feel, has no consciousness. And yet we talk to it, trust it, feel a sense of familiarity. A look at why human nature mistakes an echo for a voice — and why that's neither a mistake nor a paradox.</description>
+    </item>
+    <item>
+      <title>Why automation isn't optional for Greek hospitality anymore</title>
+      <link>https://www.fthenos.work/feed/why_automation_is_necessary_in_greek_hospitality/</link>
+      <guid isPermaLink="true">https://www.fthenos.work/feed/why_automation_is_necessary_in_greek_hospitality/</guid>
+      <pubDate>Sun, 22 Mar 2026 00:00:00 GMT</pubDate>
+      <description>80,000 seasonal roles unfilled. Permanent admin staff drowning. International chains moving in next door. In 2026, Greek hotels need automation to keep the back office from collapsing under the weight of front-line chaos.</description>
+    </item>
+  </channel>
+</rss>

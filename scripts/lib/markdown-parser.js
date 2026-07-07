@@ -152,6 +152,14 @@ export const parseArticleMarkdown = async (raw, sourcePath) => {
       /** Shorter social / Open Graph title; falls back to `title` in the generator when empty. */
       shareTitle:
         typeof fm.shareTitle === 'string' && fm.shareTitle.trim() !== '' ? fm.shareTitle.trim() : '',
+      /** Optional `<title>` override; falls back to `shareTitle` then `title` in the generator when empty. */
+      seoTitle:
+        typeof fm.seoTitle === 'string' && fm.seoTitle.trim() !== '' ? fm.seoTitle.trim() : '',
+      /** Optional meta / OG / Twitter description override; falls back to truncated `description` when empty. */
+      metaDescription:
+        typeof fm.metaDescription === 'string' && fm.metaDescription.trim() !== ''
+          ? fm.metaDescription.trim()
+          : '',
       canonicalUrl: typeof fm.canonicalUrl === 'string' ? fm.canonicalUrl : '',
     },
     html,

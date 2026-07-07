@@ -36,6 +36,24 @@ const esc = (s) =>
 
 const jsonLdString = (obj) => JSON.stringify(obj).replace(/</g, '\\u003c')
 
+/** @param {string} html */
+const countWords = (html) =>
+  html
+    .replace(/<[^>]*>/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length
+
+/** Truncate to <= max chars at a word boundary, appending an ellipsis when cut. @param {string} s @param {number} max */
+const truncateAtWord = (s, max = 155) => {
+  const str = String(s).trim()
+  if (str.length <= max) return str
+  const cut = str.slice(0, max)
+  const lastSpace = cut.lastIndexOf(' ')
+  const base = lastSpace > 0 ? cut.slice(0, lastSpace) : cut
+  return `${base.replace(/[\s.,;:!?-]+$/, '')}…`
+}
+
 /** Default site OG image (`/public/og-image.png`) is 1200×630; used for feed index, tag pages, and article pages with custom OG assets. */
 const DEFAULT_OG_IMAGE_DIMS = `    <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />`
@@ -89,6 +107,12 @@ const SHARE_ICON = {
  */
 const homePrefix = (locale) => (locale === 'el' ? '/el' : '')
 
+/** @param {'en'|'el'} locale @param {string} base @param {string} title */
+const rssLinkTag = (locale, base, title) =>
+  locale === 'el'
+    ? `    <link rel="alternate" type="application/rss+xml" title="${esc(title)}" href="${base}/el/feed.xml" />`
+    : `    <link rel="alternate" type="application/rss+xml" title="${esc(title)}" href="${base}/feed.xml" />`
+
 /**
  * @param {{
  *   locale: 'en'|'el'
@@ -109,7 +133,9 @@ export const buildArticleHtml = async (opts) => {
   const canonicalPath = `${feedPrefix}/${slug}/`
   const canonical = `${base}${canonicalPath}`
   const socialTitle = frontmatter.shareTitle || frontmatter.title
-  const pageTitle = `${socialTitle} | ${SITE.author.name}`
+  const seoTitle = frontmatter.seoTitle || socialTitle
+  const pageTitle = `${seoTitle} | ${SITE.author.name}`
+  const metaDesc = frontmatter.metaDescription || truncateAtWord(frontmatter.description, 155)
   const ogSiteName = `${SITE.author.name} — ${ui.listTitle}`
 
   const hreflang = []
@@ -124,25 +150,64 @@ export const buildArticleHtml = async (opts) => {
     hreflang.push(`    <link rel="alternate" hreflang="x-default" href="${esc(`${base}/feed/${slug}/`)}" />`)
   }
 
-  const articleLd = {
-    '@context': 'https://schema.org',
+  const articleNode = {
     '@type': 'Article',
     headline: frontmatter.title,
     description: frontmatter.description,
     datePublished: frontmatter.date,
     dateModified: frontmatter.lastModified,
+    wordCount: countWords(bodyHtml),
     author: {
       '@type': 'Person',
       name: frontmatter.author,
       url: base + (locale === 'el' ? '/el/' : '/'),
+      sameAs: [SITE.author.links.github, SITE.author.links.linkedin],
     },
     publisher: {
-      '@type': 'Person',
+      '@type': 'Organization',
       name: SITE.author.name,
+      logo: {
+        '@type': 'ImageObject',
+        url: base + SITE.author.image,
+        width: 1200,
+        height: 630,
+      },
     },
     mainEntityOfPage: canonical,
     inLanguage: locale === 'el' ? 'el-GR' : 'en-US',
     image: ogImageUrl ? [ogImageUrl] : undefined,
+  }
+  if (frontmatter.tags.length > 0) {
+    articleNode.keywords = frontmatter.tags.join(', ')
+  }
+
+  const breadcrumbLd = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: ui.breadcrumbHome,
+        item: `${base}${locale === 'el' ? '/el/' : '/'}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: ui.breadcrumbFeed,
+        item: `${base}${feedPrefix}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: frontmatter.title,
+        item: canonical,
+      },
+    ],
+  }
+
+  const articleLd = {
+    '@context': 'https://schema.org',
+    '@graph': [articleNode, breadcrumbLd],
   }
 
   const readLabel = ui.readTime(frontmatter.readingTime)
@@ -211,11 +276,13 @@ export const buildArticleHtml = async (opts) => {
       </div>
     </div>`
 
+  const switchUrl = alternatePath || (locale === 'en' ? '/el/feed/' : '/feed/')
   const headerInner = buildHeaderInner({
     locale,
     ui,
     activeFeed: true,
     maxWidthClass: 'max-w-6xl',
+    switchUrl,
   })
 
   const breadcrumb = `<nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
@@ -231,7 +298,7 @@ export const buildArticleHtml = async (opts) => {
   const authorBio = SITE.author.bio[locale]
   const authorSection = `<section class="rounded-2xl glass-card p-6 md:p-8" aria-label="${esc(frontmatter.author)}">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <img src="${esc(SITE.author.image)}" alt="" width="64" height="64" class="h-16 w-16 shrink-0 rounded-2xl object-cover ring-1 ring-slate-200 dark:ring-slate-700" loading="lazy" />
+      <img src="${esc(SITE.author.image)}" alt="${esc(frontmatter.author)}" width="64" height="64" class="h-16 w-16 shrink-0 rounded-2xl object-cover ring-1 ring-slate-200 dark:ring-slate-700" loading="lazy" />
       <div>
         <h2 class="text-lg font-semibold text-slate-900 dark:text-white">${esc(frontmatter.author)}</h2>
         <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">${esc(authorBio)}</p>
@@ -253,7 +320,7 @@ export const buildArticleHtml = async (opts) => {
           <h1 class="mt-4 text-3xl font-semibold tracking-tight text-ink-950 dark:text-white md:text-4xl">${esc(frontmatter.title)}</h1>
           <p class="mt-4 text-lg text-slate-600 dark:text-slate-300">${esc(frontmatter.description)}</p>
           <div class="mt-6 flex flex-wrap gap-4 text-sm text-slate-500 dark:text-slate-400">
-            <span><span class="font-medium text-slate-600 dark:text-slate-300">${esc(ui.published)}</span> ${esc(dateLabel)}</span>
+            <span><span class="font-medium text-slate-600 dark:text-slate-300">${esc(ui.published)}</span> <time datetime="${esc(frontmatter.date)}">${esc(dateLabel)}</time></span>
             <span aria-hidden="true">·</span>
             <span>${esc(readLabel)}</span>
           </div>
@@ -279,13 +346,14 @@ export const buildArticleHtml = async (opts) => {
   return apply(tpl, {
     HTML_LANG: locale === 'el' ? 'el' : 'en',
     PAGE_TITLE: esc(pageTitle),
-    META_DESC: esc(frontmatter.description),
+    META_DESC: esc(metaDesc),
     ROBOTS: 'index, follow',
     CANONICAL: esc(canonical),
     HREFLANG_BLOCK: hreflang.join('\n'),
+    RSS_LINK: rssLinkTag(locale, base, ogSiteName),
     OG_SITE_NAME: esc(ogSiteName),
     OG_TITLE: esc(socialTitle),
-    OG_DESC: esc(frontmatter.description),
+    OG_DESC: esc(metaDesc),
     OG_URL: esc(canonical),
     OG_IMAGE: esc(ogImageUrl || `${base}${SITE.author.image}`),
     OG_IMAGE_DIMS: ogDimsBlock,
@@ -293,9 +361,10 @@ export const buildArticleHtml = async (opts) => {
     OG_TYPE: 'article',
     OG_LOCALE: locale === 'el' ? 'el_GR' : 'en_US',
     OG_LOCALE_ALT: locale === 'el' ? 'en_US' : 'el_GR',
+    ARTICLE_OG_META: `    <meta property="article:published_time" content="${esc(frontmatter.date)}" />\n    <meta property="article:modified_time" content="${esc(frontmatter.lastModified)}" />`,
     TWITTER_CARD: 'summary_large_image',
     TWITTER_TITLE: esc(socialTitle),
-    TWITTER_DESC: esc(frontmatter.description),
+    TWITTER_DESC: esc(metaDesc),
     TWITTER_IMAGE: esc(ogImageUrl || `${base}${SITE.author.image}`),
     TWITTER_IMAGE_ALT: esc(socialTitle),
     JSON_LD: jsonLdString(articleLd),
@@ -375,7 +444,8 @@ export const buildArticleListHtml = async (opts) => {
     </div>
   </nav>`
 
-  const headerInner = buildHeaderInner({ locale, ui, activeFeed: true })
+  const switchUrl = locale === 'en' ? '/el/feed/' : '/feed/'
+  const headerInner = buildHeaderInner({ locale, ui, activeFeed: true, switchUrl })
 
   const mainInner = `<div class="mx-auto w-full max-w-5xl px-4 pb-16 pt-[calc(5rem+env(safe-area-inset-top))] md:px-6 md:pt-24">
     <header class="article-reveal mb-10 max-w-2xl">
@@ -411,6 +481,7 @@ export const buildArticleListHtml = async (opts) => {
       `    <link rel="alternate" hreflang="${locale === 'el' ? 'en' : 'el'}" href="${esc(locale === 'el' ? `${base}/feed/` : `${base}/el/feed/`)}" />`,
       `    <link rel="alternate" hreflang="x-default" href="${esc(`${base}/feed/`)}" />`,
     ].join('\n'),
+    RSS_LINK: rssLinkTag(locale, base, ogSiteName),
     OG_SITE_NAME: esc(ogSiteName),
     OG_TITLE: esc(pageTitle),
     OG_DESC: esc(description),
@@ -421,6 +492,7 @@ export const buildArticleListHtml = async (opts) => {
     OG_TYPE: 'website',
     OG_LOCALE: locale === 'el' ? 'el_GR' : 'en_US',
     OG_LOCALE_ALT: locale === 'el' ? 'en_US' : 'el_GR',
+    ARTICLE_OG_META: '',
     TWITTER_CARD: 'summary_large_image',
     TWITTER_TITLE: esc(pageTitle),
     TWITTER_DESC: esc(description),
@@ -485,7 +557,14 @@ export const buildTagListHtml = async (opts) => {
     )
     .join('')
 
-  const headerInner = buildHeaderInner({ locale, ui, activeFeed: true })
+  const switchUrl = hasAlternate
+    ? locale === 'en'
+      ? `/el/feed/tags/${tagSlug}/`
+      : `/feed/tags/${tagSlug}/`
+    : locale === 'en'
+      ? '/el/feed/'
+      : '/feed/'
+  const headerInner = buildHeaderInner({ locale, ui, activeFeed: true, switchUrl })
 
   const mainInner = `<div class="mx-auto w-full max-w-5xl px-4 pb-16 pt-[calc(5rem+env(safe-area-inset-top))] md:px-6 md:pt-24">
     <nav class="article-reveal text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
@@ -513,6 +592,7 @@ export const buildTagListHtml = async (opts) => {
     ROBOTS: robots,
     CANONICAL: esc(canonical),
     HREFLANG_BLOCK: hreflang.join('\n'),
+    RSS_LINK: rssLinkTag(locale, base, ogSiteName),
     OG_SITE_NAME: esc(ogSiteName),
     OG_TITLE: esc(pageTitle),
     OG_DESC: esc(ui.tagPostsTagged(tagLabel)),
@@ -523,6 +603,7 @@ export const buildTagListHtml = async (opts) => {
     OG_TYPE: 'website',
     OG_LOCALE: locale === 'el' ? 'el_GR' : 'en_US',
     OG_LOCALE_ALT: locale === 'el' ? 'en_US' : 'el_GR',
+    ARTICLE_OG_META: '',
     TWITTER_CARD: 'summary_large_image',
     TWITTER_TITLE: esc(pageTitle),
     TWITTER_DESC: esc(ui.tagPostsTagged(tagLabel)),
@@ -546,9 +627,9 @@ export const buildTagListHtml = async (opts) => {
 }
 
 /**
- * @param {{ locale: 'en'|'el', ui: typeof SITE.ui.en, activeFeed?: boolean, maxWidthClass?: string }} p
+ * @param {{ locale: 'en'|'el', ui: typeof SITE.ui.en, activeFeed?: boolean, maxWidthClass?: string, switchUrl?: string }} p
  */
-const buildHeaderInner = ({ locale, ui, activeFeed, maxWidthClass = 'max-w-5xl' }) => {
+const buildHeaderInner = ({ locale, ui, activeFeed, maxWidthClass = 'max-w-5xl', switchUrl = locale === 'en' ? '/el/' : '/' }) => {
   const p = homePrefix(locale)
   const feedHref = `${p}/feed/`
   const navClass = (active) =>
@@ -573,7 +654,7 @@ const buildHeaderInner = ({ locale, ui, activeFeed, maxWidthClass = 'max-w-5xl' 
               <div id="lang-dropdown-menu" class="lang-dropdown-menu absolute right-0 top-full z-50 mt-2 min-w-[140px] overflow-hidden rounded-2xl shadow-xl ring-1 ring-white/25 opacity-0 pointer-events-none invisible transition-opacity duration-150 ease-out dark:ring-slate-500/25" role="menu" aria-label="${esc(ui.langLabel)}">
                 <div class="glass-card flex flex-col p-1.5">
                   <span role="menuitem" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400" aria-current="true">${esc(ui.langCurrent)}</span>
-                  <a href="/el/" role="menuitem" class="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50" aria-label="${esc(ui.langEl)}">${esc(ui.langEl)}</a>
+                  <a href="${switchUrl}" role="menuitem" class="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50" aria-label="${esc(ui.langEl)}">${esc(ui.langEl)}</a>
                 </div>
               </div>
             </div>`
@@ -585,7 +666,7 @@ const buildHeaderInner = ({ locale, ui, activeFeed, maxWidthClass = 'max-w-5xl' 
               <div id="lang-dropdown-menu" class="lang-dropdown-menu absolute right-0 top-full z-50 mt-2 min-w-[140px] overflow-hidden rounded-2xl shadow-xl ring-1 ring-white/25 opacity-0 pointer-events-none invisible transition-opacity duration-150 ease-out dark:ring-slate-500/25" role="menu" aria-label="${esc(ui.langLabel)}">
                 <div class="glass-card flex flex-col p-1.5">
                   <span role="menuitem" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400" aria-current="true">${esc(ui.langCurrent)}</span>
-                  <a href="/" role="menuitem" class="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50" aria-label="${esc(ui.langEn)}">${esc(ui.langEn)}</a>
+                  <a href="${switchUrl}" role="menuitem" class="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50" aria-label="${esc(ui.langEn)}">${esc(ui.langEn)}</a>
                 </div>
               </div>
             </div>`
@@ -625,7 +706,7 @@ const buildHeaderInner = ({ locale, ui, activeFeed, maxWidthClass = 'max-w-5xl' 
                   <a href="${feedHref}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-navy-800 transition-colors hover:bg-white/50 dark:bg-sky-500/10 dark:text-white dark:hover:bg-slate-800/50">${esc(ui.navFeed)}</a>
                   <a href="${contact}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.navContact)}</a>
                   <div class="my-1 h-px bg-slate-200/80 dark:bg-slate-600/50" aria-hidden="true"></div>
-                  ${locale === 'en' ? `<a href="/el/" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.langEl)}</a>` : `<a href="/" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.langEn)}</a>`}
+                  ${locale === 'en' ? `<a href="${switchUrl}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.langEl)}</a>` : `<a href="${switchUrl}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.langEn)}</a>`}
                   <button type="button" id="speed-dial-theme" class="speed-dial-item flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50" role="menuitem" aria-label="${esc(ui.themeToggle)}"><span>${esc(ui.themeMenu)}</span></button>
                 </div>
               </div>

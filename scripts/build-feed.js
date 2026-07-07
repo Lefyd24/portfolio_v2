@@ -5,6 +5,7 @@ import { glob } from 'glob'
 import { parseArticleMarkdown, slugifyTag } from './lib/markdown-parser.js'
 import { buildArticleHtml, buildArticleListHtml, buildTagListHtml } from './lib/html-generator.js'
 import { writeSitemap } from './lib/sitemap-generator.js'
+import { writeRss } from './lib/rss-generator.js'
 import { SITE } from './lib/site-config.js'
 import { renderArticleOgPng } from './lib/article-og-image.js'
 
@@ -91,6 +92,54 @@ const writeIfChanged = async (filePath, html) => {
   if (prev !== html) await fs.writeFile(filePath, html, 'utf8')
 }
 
+const esc = (s) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+const LATEST_START = '<!-- latest-article:start -->'
+const LATEST_END = '<!-- latest-article:end -->'
+const LATEST_CLASS =
+  'inline-flex items-center text-wrap justify-center rounded-xl px-5 py-3 text-sm font-semibold text-navy-600 underline-offset-4 hover:underline dark:text-navy-400'
+
+/**
+ * Regenerate the hard-coded "latest article" teaser link on each homepage from
+ * the newest article per locale. Skips gracefully when a file or its markers
+ * are missing, and is idempotent thanks to `writeIfChanged`.
+ * @param {string} rootDir
+ * @param {{ en?: { slug: string, title: string } | null, el?: { slug: string, title: string } | null }} latest
+ */
+const updateHomepageLatest = async (rootDir, { en, el }) => {
+  const targets = [
+    { latest: en, file: path.join(rootDir, 'index.html'), href: (s) => `/feed/${s}/`, prefix: 'Latest: ' },
+    { latest: el, file: path.join(rootDir, 'el', 'index.html'), href: (s) => `/el/feed/${s}/`, prefix: 'Τελευταίο άρθρο: ' },
+  ]
+  for (const { latest, file, href, prefix } of targets) {
+    if (!latest) continue
+    let prev = ''
+    try {
+      prev = await fs.readFile(file, 'utf8')
+    } catch {
+      continue
+    }
+    const startIdx = prev.indexOf(LATEST_START)
+    const endIdx = prev.indexOf(LATEST_END)
+    if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) continue
+    const anchor =
+      `\n              <a\n` +
+      `                href="${href(latest.slug)}"\n` +
+      `                class="${LATEST_CLASS}"\n` +
+      `                >${prefix}${esc(latest.title)}</a\n` +
+      `              >\n              `
+    const before = prev.slice(0, startIdx + LATEST_START.length)
+    const after = prev.slice(endIdx)
+    const next = `${before}${anchor}${after}`
+    await writeIfChanged(file, next)
+  }
+}
+
 const collectSlugs = async () => {
   const enDir = path.join(contentRoot, 'en')
   const elDir = path.join(contentRoot, 'el')
@@ -127,7 +176,28 @@ const getRelated = (slug, locale, row, allRows) => {
     })
     .filter(Boolean)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-  return candidates.slice(0, 3)
+
+  const related = candidates.slice(0, 3)
+  if (related.length < 3) {
+    const chosen = new Set(related.map((r) => r.slug))
+    const fillers = allRows
+      .filter((row) => row.slug !== slug && !chosen.has(row.slug) && row[locale])
+      .map((row) => {
+        const p = row[locale]
+        return {
+          slug: row.slug,
+          title: p.frontmatter.title,
+          date: p.frontmatter.date,
+          readingMinutes: p.frontmatter.readingTime,
+        }
+      })
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    for (const f of fillers) {
+      if (related.length >= 3) break
+      related.push(f)
+    }
+  }
+  return related
 }
 
 const run = async () => {
@@ -309,7 +379,24 @@ const run = async () => {
     tagSlugsByLocale: sitemapTagsByLocale,
   })
 
-  console.log(`Built ${rows.length} feed entry pair(s), sitemap, and tag pages.`)
+  await writeRss(rootDir, {
+    base,
+    en: enCards.map((c) => ({ slug: c.slug, title: c.title, description: c.description, date: c.date })),
+    el: elCards.map((c) => ({ slug: c.slug, title: c.title, description: c.description, date: c.date })),
+  })
+
+  const byDateDesc = (cards) => [...cards].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+  const latestEn = byDateDesc(enCards)[0]
+  const latestEl = byDateDesc(elCards)[0]
+  await updateHomepageLatest(rootDir, {
+    en: latestEn ? { slug: latestEn.slug, title: latestEn.title } : null,
+    el: latestEl ? { slug: latestEl.slug, title: latestEl.title } : null,
+  })
+
+  console.log(
+    `Built ${rows.length} feed entry pair(s), sitemap, RSS feeds, and tag pages. ` +
+      `Latest EN: ${latestEn ? latestEn.slug : '—'}, EL: ${latestEl ? latestEl.slug : '—'}.`
+  )
 }
 
 run().catch((err) => {
