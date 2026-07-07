@@ -263,15 +263,28 @@ const run = async () => {
   })
   await writeIfChanged(path.join(rootDir, 'el', 'feed', 'index.html'), listEl)
 
+  /**
+   * Indexable tag slugs per locale, used to drive the sitemap. A tag page is
+   * noindexed (and thus excluded here) when it has fewer than 2 posts in that
+   * locale. `hasAlternate` is true when the same slug is indexable-or-present
+   * in the other locale, so the sitemap can emit a reciprocal hreflang cluster.
+   * @type {{ en: { slug: string, hasAlternate: boolean }[], el: { slug: string, hasAlternate: boolean }[] }}
+   */
+  const sitemapTagsByLocale = { en: [], el: [] }
+
   for (const [tagSlug, tagLabel] of tagMapEn) {
     const posts = enCards.filter((c) => c.tags.some((t) => slugifyTag(t) === tagSlug))
-    const html = await buildTagListHtml({ locale: 'en', tagLabel, tagSlug, posts })
+    const hasAlternate = tagMapEl.has(tagSlug)
+    const html = await buildTagListHtml({ locale: 'en', tagLabel, tagSlug, posts, hasAlternate })
     await writeIfChanged(path.join(rootDir, 'feed', 'tags', tagSlug, 'index.html'), html)
+    if (posts.length >= 2) sitemapTagsByLocale.en.push({ slug: tagSlug, hasAlternate })
   }
   for (const [tagSlug, tagLabel] of tagMapEl) {
     const posts = elCards.filter((c) => c.tags.some((t) => slugifyTag(t) === tagSlug))
-    const html = await buildTagListHtml({ locale: 'el', tagLabel, tagSlug, posts })
+    const hasAlternate = tagMapEn.has(tagSlug)
+    const html = await buildTagListHtml({ locale: 'el', tagLabel, tagSlug, posts, hasAlternate })
     await writeIfChanged(path.join(rootDir, 'el', 'feed', 'tags', tagSlug, 'index.html'), html)
+    if (posts.length >= 2) sitemapTagsByLocale.el.push({ slug: tagSlug, hasAlternate })
   }
 
   await writeSitemap(rootDir, {
@@ -280,10 +293,7 @@ const run = async () => {
       en: r.en ? { lastModified: r.en.frontmatter.lastModified } : undefined,
       el: r.el ? { lastModified: r.el.frontmatter.lastModified } : undefined,
     })),
-    tagSlugsByLocale: {
-      en: new Set(tagMapEn.keys()),
-      el: new Set(tagMapEl.keys()),
-    },
+    tagSlugsByLocale: sitemapTagsByLocale,
   })
 
   console.log(`Built ${rows.length} feed entry pair(s), sitemap, and tag pages.`)

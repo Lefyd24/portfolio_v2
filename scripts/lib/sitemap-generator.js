@@ -7,7 +7,7 @@ const formatDate = (d) => (d.length >= 10 ? d.slice(0, 10) : d)
 /**
  * @param {{
  *   feedEntries: { slug: string, en?: { lastModified: string }, el?: { lastModified: string } }[]
- *   tagSlugsByLocale: { en: Set<string>, el: Set<string> }
+ *   tagSlugsByLocale: { en: { slug: string, hasAlternate: boolean }[], el: { slug: string, hasAlternate: boolean }[] } already filtered to indexable tags only; `hasAlternate` marks tags present in both locales
  * }} param0
  */
 export const writeSitemap = async (rootDir, { feedEntries, tagSlugsByLocale }) => {
@@ -86,17 +86,31 @@ export const writeSitemap = async (rootDir, { feedEntries, tagSlugsByLocale }) =
       }
     }
 
-    for (const tag of tagSlugsByLocale.en) {
-      pushUrl(origin, `/feed/tags/${tag}/`, today, [
-        ['x-default', `/feed/tags/${tag}/`],
-        ['en', `/feed/tags/${tag}/`],
-      ])
+    for (const { slug, hasAlternate } of tagSlugsByLocale.en) {
+      const alts = hasAlternate
+        ? [
+            ['x-default', `/feed/tags/${slug}/`],
+            ['en', `/feed/tags/${slug}/`],
+            ['el', `/el/feed/tags/${slug}/`],
+          ]
+        : [
+            ['x-default', `/feed/tags/${slug}/`],
+            ['en', `/feed/tags/${slug}/`],
+          ]
+      pushUrl(origin, `/feed/tags/${slug}/`, today, alts)
     }
-    for (const tag of tagSlugsByLocale.el) {
-      pushUrl(origin, `/el/feed/tags/${tag}/`, today, [
-        ['x-default', `/el/feed/tags/${tag}/`],
-        ['el', `/el/feed/tags/${tag}/`],
-      ])
+    for (const { slug, hasAlternate } of tagSlugsByLocale.el) {
+      const alts = hasAlternate
+        ? [
+            ['x-default', `/feed/tags/${slug}/`],
+            ['en', `/feed/tags/${slug}/`],
+            ['el', `/el/feed/tags/${slug}/`],
+          ]
+        : [
+            ['x-default', `/el/feed/tags/${slug}/`],
+            ['el', `/el/feed/tags/${slug}/`],
+          ]
+      pushUrl(origin, `/el/feed/tags/${slug}/`, today, alts)
     }
   }
 

@@ -280,6 +280,7 @@ export const buildArticleHtml = async (opts) => {
     HTML_LANG: locale === 'el' ? 'el' : 'en',
     PAGE_TITLE: esc(pageTitle),
     META_DESC: esc(frontmatter.description),
+    ROBOTS: 'index, follow',
     CANONICAL: esc(canonical),
     HREFLANG_BLOCK: hreflang.join('\n'),
     OG_SITE_NAME: esc(ogSiteName),
@@ -403,6 +404,7 @@ export const buildArticleListHtml = async (opts) => {
     HTML_LANG: locale === 'el' ? 'el' : 'en',
     PAGE_TITLE: esc(pageTitle),
     META_DESC: esc(description),
+    ROBOTS: 'index, follow',
     CANONICAL: esc(canonical),
     HREFLANG_BLOCK: [
       `    <link rel="alternate" hreflang="${locale === 'el' ? 'el' : 'en'}" href="${esc(canonical)}" />`,
@@ -448,14 +450,28 @@ export const buildArticleListHtml = async (opts) => {
  *   tagLabel: string
  *   tagSlug: string
  *   posts: { slug: string, title: string, description: string, date: string, readingMinutes: number, tags: string[] }[]
+ *   hasAlternate?: boolean whether the same tag slug also exists in the other locale
  * }} opts
  */
 export const buildTagListHtml = async (opts) => {
-  const { locale, tagLabel, tagSlug, posts } = opts
+  const { locale, tagLabel, tagSlug, posts, hasAlternate = false } = opts
   const ui = SITE.ui[locale]
   const feedPrefix = locale === 'el' ? '/el/feed' : '/feed'
   const base = SITE.baseUrl.replace(/\/$/, '')
   const canonical = `${base}${feedPrefix}/tags/${tagSlug}/`
+
+  // Thin tag pages (fewer than 2 posts) are noindexed and get no reciprocal hreflang.
+  const isThin = posts.length < 2
+  const robots = isThin ? 'noindex, follow' : 'index, follow'
+
+  const hreflang = [
+    `    <link rel="alternate" hreflang="${locale === 'el' ? 'el' : 'en'}" href="${esc(canonical)}" />`,
+  ]
+  if (!isThin && hasAlternate) {
+    const altFull = locale === 'el' ? `${base}/feed/tags/${tagSlug}/` : `${base}/el/feed/tags/${tagSlug}/`
+    hreflang.push(`    <link rel="alternate" hreflang="${locale === 'el' ? 'en' : 'el'}" href="${esc(altFull)}" />`)
+    hreflang.push(`    <link rel="alternate" hreflang="x-default" href="${esc(`${base}/feed/tags/${tagSlug}/`)}" />`)
+  }
 
   const cards = posts
     .map(
@@ -494,8 +510,9 @@ export const buildTagListHtml = async (opts) => {
     HTML_LANG: locale === 'el' ? 'el' : 'en',
     PAGE_TITLE: esc(pageTitle),
     META_DESC: esc(ui.tagPostsTagged(tagLabel)),
+    ROBOTS: robots,
     CANONICAL: esc(canonical),
-    HREFLANG_BLOCK: `    <link rel="alternate" hreflang="${locale === 'el' ? 'el' : 'en'}" href="${esc(canonical)}" />`,
+    HREFLANG_BLOCK: hreflang.join('\n'),
     OG_SITE_NAME: esc(ogSiteName),
     OG_TITLE: esc(pageTitle),
     OG_DESC: esc(ui.tagPostsTagged(tagLabel)),
