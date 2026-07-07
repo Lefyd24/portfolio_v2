@@ -38,8 +38,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <xhtml:link rel="alternate" hreflang="el" href="https://www.fthenos.work/el/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.fthenos.work/el/feed/ai_the_echo_we_confused_to_be_a_voice/</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/el/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/" />
     <xhtml:link rel="alternate" hreflang="el" href="https://www.fthenos.work/el/feed/ai_the_echo_we_confused_to_be_a_voice/" />
     <lastmod>2026-07-07</lastmod>
     <changefreq>monthly</changefreq>
@@ -60,6 +70,54 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/why_automation_is_necessary_in_greek_hospitality/" />
     <xhtml:link rel="alternate" hreflang="el" href="https://www.fthenos.work/el/feed/why_automation_is_necessary_in_greek_hospitality/" />
     <lastmod>2026-03-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.fthenos.work/feed/tags/ai/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/feed/tags/ai/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/tags/ai/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.fthenos.work/feed/tags/human-mind/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/feed/tags/human-mind/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/tags/human-mind/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.fthenos.work/feed/tags/machine-learning/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/feed/tags/machine-learning/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/tags/machine-learning/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.fthenos.work/feed/tags/artificial-intelligence/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/feed/tags/artificial-intelligence/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/tags/artificial-intelligence/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.fthenos.work/feed/tags/cognitive-science/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/feed/tags/cognitive-science/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/tags/cognitive-science/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.fthenos.work/feed/tags/philosophy/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.fthenos.work/feed/tags/philosophy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.fthenos.work/feed/tags/philosophy/" />
+    <lastmod>2026-07-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -244,8 +302,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <xhtml:link rel="alternate" hreflang="el" href="https://fthenos.work/el/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://fthenos.work/el/feed/ai_the_echo_we_confused_to_be_a_voice/</loc>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/el/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/ai_the_echo_we_confused_to_be_a_voice/" />
     <xhtml:link rel="alternate" hreflang="el" href="https://fthenos.work/el/feed/ai_the_echo_we_confused_to_be_a_voice/" />
     <lastmod>2026-07-07</lastmod>
     <changefreq>monthly</changefreq>
@@ -266,6 +334,54 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/why_automation_is_necessary_in_greek_hospitality/" />
     <xhtml:link rel="alternate" hreflang="el" href="https://fthenos.work/el/feed/why_automation_is_necessary_in_greek_hospitality/" />
     <lastmod>2026-03-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fthenos.work/feed/tags/ai/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/feed/tags/ai/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/tags/ai/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fthenos.work/feed/tags/human-mind/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/feed/tags/human-mind/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/tags/human-mind/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fthenos.work/feed/tags/machine-learning/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/feed/tags/machine-learning/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/tags/machine-learning/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fthenos.work/feed/tags/artificial-intelligence/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/feed/tags/artificial-intelligence/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/tags/artificial-intelligence/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fthenos.work/feed/tags/cognitive-science/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/feed/tags/cognitive-science/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/tags/cognitive-science/" />
+    <lastmod>2026-07-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://fthenos.work/feed/tags/philosophy/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fthenos.work/feed/tags/philosophy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://fthenos.work/feed/tags/philosophy/" />
+    <lastmod>2026-07-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

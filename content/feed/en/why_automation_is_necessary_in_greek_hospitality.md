@@ -5,7 +5,7 @@ date: "2026-03-22"
 lastModified: "2026-03-23"
 tags: ["hospitality", "greece", "automation", "business-process", "workforce", "administrative-efficiency"]
 author: "Lefteris Fthenos"
-featured: true
+featured: false
 readingTime: 6
 ---
 
