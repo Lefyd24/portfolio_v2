@@ -231,16 +231,28 @@ const run = async () => {
 
   const tagMapEn = new Map()
   const tagMapEl = new Map()
+  const tagCountEn = new Map()
+  const tagCountEl = new Map()
   for (const c of enCards) {
+    const seen = new Set()
     for (const t of c.tags) {
       const s = slugifyTag(t)
       if (!tagMapEn.has(s)) tagMapEn.set(s, t)
+      if (!seen.has(s)) {
+        seen.add(s)
+        tagCountEn.set(s, (tagCountEn.get(s) || 0) + 1)
+      }
     }
   }
   for (const c of elCards) {
+    const seen = new Set()
     for (const t of c.tags) {
       const s = slugifyTag(t)
       if (!tagMapEl.has(s)) tagMapEl.set(s, t)
+      if (!seen.has(s)) {
+        seen.add(s)
+        tagCountEl.set(s, (tagCountEl.get(s) || 0) + 1)
+      }
     }
   }
 
@@ -266,22 +278,23 @@ const run = async () => {
   /**
    * Indexable tag slugs per locale, used to drive the sitemap. A tag page is
    * noindexed (and thus excluded here) when it has fewer than 2 posts in that
-   * locale. `hasAlternate` is true when the same slug is indexable-or-present
-   * in the other locale, so the sitemap can emit a reciprocal hreflang cluster.
+   * locale. `hasAlternate` is true only when the OTHER locale's tag page is
+   * itself indexable (same slug with >= 2 posts), so a reciprocal hreflang
+   * cluster never points at a noindexed page.
    * @type {{ en: { slug: string, hasAlternate: boolean }[], el: { slug: string, hasAlternate: boolean }[] }}
    */
   const sitemapTagsByLocale = { en: [], el: [] }
 
   for (const [tagSlug, tagLabel] of tagMapEn) {
     const posts = enCards.filter((c) => c.tags.some((t) => slugifyTag(t) === tagSlug))
-    const hasAlternate = tagMapEl.has(tagSlug)
+    const hasAlternate = (tagCountEl.get(tagSlug) || 0) >= 2
     const html = await buildTagListHtml({ locale: 'en', tagLabel, tagSlug, posts, hasAlternate })
     await writeIfChanged(path.join(rootDir, 'feed', 'tags', tagSlug, 'index.html'), html)
     if (posts.length >= 2) sitemapTagsByLocale.en.push({ slug: tagSlug, hasAlternate })
   }
   for (const [tagSlug, tagLabel] of tagMapEl) {
     const posts = elCards.filter((c) => c.tags.some((t) => slugifyTag(t) === tagSlug))
-    const hasAlternate = tagMapEn.has(tagSlug)
+    const hasAlternate = (tagCountEn.get(tagSlug) || 0) >= 2
     const html = await buildTagListHtml({ locale: 'el', tagLabel, tagSlug, posts, hasAlternate })
     await writeIfChanged(path.join(rootDir, 'el', 'feed', 'tags', tagSlug, 'index.html'), html)
     if (posts.length >= 2) sitemapTagsByLocale.el.push({ slug: tagSlug, hasAlternate })
