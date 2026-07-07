@@ -5,7 +5,7 @@
 @layer components {
   .glass {
     @apply bg-white/60 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/20;
-    @apply dark:bg-slate-900/55 dark:backdrop-saturate-100 dark:ring-slate-500/20;
+    @apply dark:bg-slate-800/45 dark:backdrop-saturate-100 dark:ring-slate-500/20;
     @apply transition-colors duration-300 ease-in-out;
   }
 
