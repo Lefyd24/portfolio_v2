@@ -1,5 +1,5 @@
 ---
-title: "A.I. — The Echo we confuse to be a Voice"
+title: "LLM — The Echo we confuse to be a Voice"
 description: 'AI doesn''t think, doesn''t feel, has no consciousness. And yet we talk to it, trust it, feel a sense of familiarity. A look at why human nature mistakes an echo for a voice — and why that''s neither a mistake nor a paradox.'
 date: "2026-07-07"
 lastModified: "2026-07-07"
