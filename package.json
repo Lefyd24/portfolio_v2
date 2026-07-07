@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "python3 -m http.server 4173 --directory .",
+    "dev": "npm run build:css && npx serve .",
     "build": "npm run build:feed && npm run build:css",
     "build:feed": "node ./scripts/build-feed.js",
     "build:css": "tailwind -i ./src/input.css -o ./public/output.css --minify",

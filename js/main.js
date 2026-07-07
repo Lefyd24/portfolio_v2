@@ -49,7 +49,7 @@ const PROFILE = {
   links: {
     github: 'https://github.com/Lefyd24',
     linkedin: 'https://www.linkedin.com/in/eleftherios-fthenos',
-    email: 'mailto:fthenosyd@gmail.com',
+    email: 'mailto:contact@fthenos.work',
   },
 
 }

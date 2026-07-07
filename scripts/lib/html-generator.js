@@ -215,6 +215,7 @@ export const buildArticleHtml = async (opts) => {
     locale,
     ui,
     activeFeed: true,
+    maxWidthClass: 'max-w-6xl',
   })
 
   const breadcrumb = `<nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
@@ -243,7 +244,7 @@ export const buildArticleHtml = async (opts) => {
     </div>
   </section>`
 
-  const mainInner = `<div class="mx-auto w-full max-w-5xl px-4 pb-16 pt-[calc(5rem+env(safe-area-inset-top))] md:px-6 md:pt-24">
+  const mainInner = `<div class="mx-auto w-full max-w-6xl px-4 pb-16 pt-[calc(5rem+env(safe-area-inset-top))] md:px-6 md:pt-24">
     ${breadcrumb}
     <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
       <article class="min-w-0">
@@ -528,9 +529,9 @@ export const buildTagListHtml = async (opts) => {
 }
 
 /**
- * @param {{ locale: 'en'|'el', ui: typeof SITE.ui.en, activeFeed?: boolean }} p
+ * @param {{ locale: 'en'|'el', ui: typeof SITE.ui.en, activeFeed?: boolean, maxWidthClass?: string }} p
  */
-const buildHeaderInner = ({ locale, ui, activeFeed }) => {
+const buildHeaderInner = ({ locale, ui, activeFeed, maxWidthClass = 'max-w-5xl' }) => {
   const p = homePrefix(locale)
   const feedHref = `${p}/feed/`
   const navClass = (active) =>
@@ -572,7 +573,7 @@ const buildHeaderInner = ({ locale, ui, activeFeed }) => {
               </div>
             </div>`
 
-  return `<div class="pointer-events-auto mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-3 md:py-4 md:px-6">
+  return `<div class="pointer-events-auto mx-auto flex w-full ${maxWidthClass} items-center justify-between px-4 py-3 md:py-4 md:px-6">
           <a href="${overview}" class="glass glass-hover group inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white" aria-label="${esc(ui.breadcrumbHome)}">
             <span class="h-2 w-2 rounded-full bg-navy-500"></span>
             LF
