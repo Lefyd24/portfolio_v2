@@ -6,7 +6,7 @@ export const PORTFOLIO = {
     },
     {
       id: 'frontend',
-      tags: ['JavaScript', 'HTML5', 'CSS3', 'Bootstrap'],
+      tags: ['JavaScript', 'HTML5', 'CSS3', 'Bootstrap', 'Pages CMS'],
     },
     {
       id: 'databases',
@@ -218,6 +218,43 @@ export const PORTFOLIO = {
           'Streamlit app for interactive image/video inference',
           'Inference-time benchmarking scripts and plots (2,750 test images)',
           'Detailed report PDF + notebooks for training/inference',
+        ],
+      },
+    },
+    konxa: {
+      type: 'websites',
+      url: 'https://konxa.gr/',
+      repo: 'https://github.com/Lefyd24/EcoTourismWebsite_v2',
+      repoPublic: false,
+      image: 'https://s0.wp.com/mshots/v1/https://konxa.gr?w=1200',
+      en: {
+        title: 'Konxa Experiences',
+        summary:
+          'Eco & agrotourism website for an experience business in Halkidiki, Greece. Fast React SPA with a Git-backed CMS the client edits directly, deployed to Cloudflare Pages.',
+        tags: ['React', 'Vite', 'TypeScript', 'Tailwind', 'Pages CMS', 'Cloudflare Pages'],
+        description:
+          'Client website for a nature and culture experience business in Afytos, Halkidiki. Editorial design, strong SEO, and a content workflow the client owns — experiences, events and articles are updated through Pages CMS, with no developer in the loop.',
+        details: [
+          'Editorial, brand-led design with motion that stays out of the way',
+          'Pages CMS — the client publishes content without touching code',
+          'SEO-first: static HTML per route and structured data for search & AI',
+          'Responsive, image-heavy layouts tuned for fast mobile loads',
+          'GDPR cookie consent and automated deploys to Cloudflare Pages',
+        ],
+      },
+      el: {
+        title: 'Konxa Experiences',
+        summary:
+          'Ιστοσελίδα οικο- & αγροτουρισμού για επιχείρηση εμπειριών στη Χαλκιδική. Γρήγορο React SPA με CMS πάνω σε Git που ενημερώνεται απευθείας από την πελατεία, σε Cloudflare Pages.',
+        tags: ['React', 'Vite', 'TypeScript', 'Tailwind', 'Pages CMS', 'Cloudflare Pages'],
+        description:
+          'Website για επιχείρηση εμπειριών φύσης και πολιτισμού στην Άφυτο Χαλκιδικής. Editorial σχεδιασμός, δυνατό SEO και ροή περιεχομένου που ελέγχεται εξ ολοκλήρου από την πλευρά του πελάτη: εμπειρίες, εκδηλώσεις και άρθρα ενημερώνονται μέσα από Pages CMS, χωρίς developer.',
+        details: [
+          'Editorial σχεδιασμός με κίνηση που υπηρετεί το περιεχόμενο',
+          'Pages CMS — δημοσίευση περιεχομένου χωρίς κώδικα',
+          'SEO-first: στατικό HTML ανά σελίδα και structured data για αναζήτηση & AI',
+          'Responsive layouts με πολλές εικόνες, βελτιστοποιημένα για κινητό',
+          'Συγκατάθεση cookies (GDPR) και αυτόματα deploys σε Cloudflare Pages',
         ],
       },
     },

@@ -67,6 +67,7 @@ const setTheme = (theme) => {
   if (typeof document === 'undefined') return
   const isDark = theme === 'dark'
   document.documentElement.classList.toggle('dark', isDark)
+  refreshSkillIcons()
   try {
     window.localStorage?.setItem('theme', isDark ? 'dark' : 'light')
   } catch {
@@ -97,46 +98,135 @@ const initTheme = () => {
   if (speedDialTheme) speedDialTheme.addEventListener('click', handleThemeToggle)
 }
 
-const getSkillIconId = (tag) => {
-  const key = safe(tag).toLowerCase().replace(/\s+/g, ' ').trim()
-  const map = {
-    python: 'python',
-    django: 'django',
-    flask: 'flask',
-    fastapi: 'fastapi',
-    celery: 'celery',
-    javascript: 'javascript',
-    html5: 'html',
-    'html/css': 'html',
-    css3: 'css',
-    bootstrap: 'bootstrap',
-    mysql: 'mysql',
-    redis: 'redis',
-    mongodb: 'mongodb',
-    sql: 'postgres',
-    'sql server': 'postgres',
-    sparksql: 'apache',
-    azure: 'azure',
-    docker: 'docker',
-    git: 'git',
-    'power bi': 'powerbi',
-    streamlit: 'streamlit',
-    jupyter: 'jupyter',
-    numpy: 'numpy',
-  }
+const tagKey = (tag) => safe(tag).toLowerCase().replace(/\s+/g, ' ').trim()
 
-  if (map[key]) return map[key]
-  if (key.includes('rest')) return 'postman'
-  if (key.includes('etl')) return 'apache'
-  if (key.includes('yolov')) return 'python'
-  if (key.includes('cloudflare')) return 'cloudflare'
-  if (key.includes('typescript')) return 'ts'
-  return 'vscode'
+/* Icons come from the Iconify API, which serves dozens of icon sets from one
+   endpoint — wide enough that every tag here has a real logo instead of the
+   generic placeholder the previous single-set source fell back to.
+   `mono` marks an icon that ships as a single shape: it needs an explicit
+   [light, dark] colour or it renders black-on-black in dark mode. */
+const SKILL_ICONS = {
+  python: { id: 'logos:python' },
+  django: { id: 'logos:django-icon' },
+  flask: { id: 'simple-icons:flask', mono: ['#0f172a', '#e2e8f0'] },
+  fastapi: { id: 'logos:fastapi-icon' },
+  celery: { id: 'simple-icons:celery', mono: ['#37814a', '#5fbf7d'] },
+  'rest apis': { id: 'mdi:api', mono: ['#475569', '#94a3b8'] },
+  etl: { id: 'mdi:database-sync', mono: ['#475569', '#94a3b8'] },
+  javascript: { id: 'logos:javascript' },
+  html5: { id: 'logos:html-5' },
+  'html/css': { id: 'logos:html-5' },
+  css3: { id: 'logos:css-3' },
+  bootstrap: { id: 'logos:bootstrap' },
+  'pages cms': { id: 'simple-icons:markdown', mono: ['#0f172a', '#e2e8f0'] },
+  'sql server': { id: 'devicon:microsoftsqlserver' },
+  'azure sql (edw)': { id: 'devicon:microsoftsqlserver' },
+  mysql: { id: 'logos:mysql' },
+  redis: { id: 'logos:redis' },
+  mongodb: { id: 'logos:mongodb' },
+  sparksql: { id: 'logos:apache-spark' },
+  'power bi': { id: 'logos:microsoft-power-bi' },
+  'advanced excel': { id: 'vscode-icons:file-type-excel' },
+  excel: { id: 'vscode-icons:file-type-excel' },
+  'qlik sense': { id: 'logos:qlik' },
+  azure: { id: 'logos:microsoft-azure' },
+  'azure ad': { id: 'logos:microsoft-azure' },
+  'microsoft entra id': { id: 'logos:microsoft-azure' },
+  git: { id: 'logos:git-icon' },
+  docker: { id: 'logos:docker-icon' },
+  'power automate': { id: 'selfhst:microsoft-power-automate' },
+  react: { id: 'logos:react' },
+  vite: { id: 'logos:vitejs' },
+  typescript: { id: 'logos:typescript-icon' },
+  tailwind: { id: 'logos:tailwindcss-icon' },
+  'cloudflare pages': { id: 'logos:cloudflare-icon' },
+  streamlit: { id: 'logos:streamlit' },
+  jupyter: { id: 'logos:jupyter' },
+  numpy: { id: 'logos:numpy' },
+  pandas: { id: 'logos:pandas' },
+  'pandas/numpy': { id: 'logos:pandas' },
+  postman: { id: 'logos:postman-icon' },
 }
 
+const isDarkTheme = () => Boolean(document?.documentElement?.classList?.contains('dark'))
+
+/* Deterministic hue per label, so a tag keeps the same monogram colour between
+   renders and across the two language pages. */
+const hashHue = (text) => {
+  let h = 0
+  for (let i = 0; i < text.length; i += 1) h = (h * 31 + text.charCodeAt(i)) % 360
+  return h
+}
+
+const monogramText = (tag) => {
+  const label = safe(tag).trim()
+  if (!label) return '?'
+  const upper = label.replace(/[^A-Za-z0-9]/g, '')
+  if (/^[A-Z0-9]{2,3}$/.test(upper)) return upper
+  const words = label.split(/[\s/&-]+/).filter(Boolean)
+  if (words.length > 1) return (words[0][0] + words[1][0]).toUpperCase()
+  return label.slice(0, 2).toUpperCase()
+}
+
+/* Last-resort icon: an inline SVG monogram as a data URI. Nothing to download
+   and nothing to 404, so a tag with no logo anywhere still renders as a
+   deliberate-looking badge rather than a broken image. */
+const monogramIconUrl = (tag) => {
+  const text = monogramText(tag)
+  const hue = hashHue(tagKey(tag))
+  const dark = isDarkTheme()
+  const bg = dark ? `hsl(${hue} 38% 26%)` : `hsl(${hue} 72% 92%)`
+  const fg = dark ? `hsl(${hue} 70% 82%)` : `hsl(${hue} 55% 32%)`
+  const size = text.length > 2 ? 16 : 20
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">` +
+    `<rect width="48" height="48" rx="12" fill="${bg}"/>` +
+    `<text x="24" y="24" fill="${fg}" font-family="system-ui,-apple-system,Segoe UI,sans-serif" ` +
+    `font-size="${size}" font-weight="700" text-anchor="middle" dominant-baseline="central">${text}</text>` +
+    `</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+/* Tags that name a product with a home page become links wherever they're shown
+   as a full label (skills grid, project modal) — card tags stay plain text so
+   they don't compete with the card's own click target. */
+const TAG_LINKS = {
+  'pages cms': 'https://pagescms.org/',
+}
+
+const tagHref = (tag) => TAG_LINKS[tagKey(tag)] || null
+
 const skillIconUrl = (tag) => {
-  const theme = document?.documentElement?.classList?.contains('dark') ? 'dark' : 'light'
-  return `https://skillicons.dev/icons?i=${getSkillIconId(tag)}&theme=${theme}`
+  const icon = SKILL_ICONS[tagKey(tag)]
+  if (!icon) return monogramIconUrl(tag)
+
+  const [prefix, name] = icon.id.split(':')
+  const color = icon.mono ? `?color=${encodeURIComponent(icon.mono[isDarkTheme() ? 1 : 0])}` : ''
+  return `https://api.iconify.design/${prefix}/${name}.svg${color}`
+}
+
+/* The icon set is remote, so a fetch can still fail (offline, blocked, a set
+   renamed upstream). Swap in the monogram once and drop the handler so a
+   failing data URI can't loop. */
+const attachSkillIconFallback = (img, tag) => {
+  img.addEventListener(
+    'error',
+    () => {
+      img.src = monogramIconUrl(tag)
+    },
+    { once: true },
+  )
+}
+
+/* Theme-dependent icons (monochrome logos and monograms) are baked into the URL,
+   so they have to be rebuilt when the user flips the theme rather than only on
+   first paint. */
+const refreshSkillIcons = () => {
+  document.querySelectorAll('img[data-skill-icon]').forEach((img) => {
+    const tag = img.getAttribute('data-skill-icon')
+    img.src = skillIconUrl(tag)
+    attachSkillIconFallback(img, tag)
+  })
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -402,12 +492,19 @@ const openProjectModal = (project) => {
   if (tagsList) {
     tagsList.innerHTML = ''
     tags.slice(0, 16).forEach((t) => {
+      const href = tagHref(t)
+      const base =
+        'rounded-full bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700'
       tagsList.appendChild(
-        el('span', {
-          class:
-            'rounded-full bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700',
-          text: t,
-        }),
+        href
+          ? el('a', {
+              class: `${base} transition hover:ring-slate-400 hover:underline underline-offset-2 dark:hover:ring-slate-500`,
+              href,
+              target: '_blank',
+              rel: 'noopener noreferrer',
+              text: t,
+            })
+          : el('span', { class: base, text: t }),
       )
     })
   }
@@ -551,6 +648,20 @@ const renderExperienceItem = (job) => {
   )
 }
 
+const skillIconImg = (tag) => {
+  const img = el('img', {
+    src: skillIconUrl(tag),
+    alt: '',
+    class: 'h-5 w-5 shrink-0',
+    loading: 'lazy',
+    width: 20,
+    height: 20,
+    'data-skill-icon': tag,
+  })
+  attachSkillIconFallback(img, tag)
+  return img
+}
+
 const renderSkillGroup = (group) => {
   const tags = Array.isArray(group.tags) ? group.tags : []
   const label = group.id ? group.id : 'Skills'
@@ -567,20 +678,17 @@ const renderSkillGroup = (group) => {
       { class: 'mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2' },
       tags.map((t) =>
         el(
-          'div',
+          tagHref(t) ? 'a' : 'div',
           {
-            class:
-              'flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700',
+            class: `flex items-center gap-2 rounded-2xl bg-slate-50 px-3 py-2 ring-1 ring-slate-200 dark:bg-slate-800 dark:ring-slate-700${
+              tagHref(t) ? ' transition hover:ring-slate-400 dark:hover:ring-slate-500' : ''
+            }`,
+            href: tagHref(t) || undefined,
+            target: tagHref(t) ? '_blank' : undefined,
+            rel: tagHref(t) ? 'noopener noreferrer' : undefined,
           },
           [
-            el('img', {
-              src: skillIconUrl(t),
-              alt: '',
-              class: 'h-5 w-5 shrink-0',
-              loading: 'lazy',
-              width: 20,
-              height: 20,
-            }),
+            skillIconImg(t),
             el('span', { class: 'text-xs font-semibold text-slate-700 dark:text-slate-100', text: t }),
           ],
         ),
