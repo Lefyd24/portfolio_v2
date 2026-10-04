@@ -9,7 +9,7 @@ const getPageLang = () => {
 
 const I18N = {
   en: {
-    projectType: { saas: 'SaaS / Internal', websites: 'Client website', research: 'Research' },
+    projectType: { saas: 'SaaS / Internal', websites: 'Client website', opensource: 'Open source', research: 'Research' },
     publication: 'Publication',
     live: 'Live',
     repo: 'Repo',
@@ -20,7 +20,7 @@ const I18N = {
     skillGroup: { backend: 'Backend', frontend: 'Frontend', databases: 'Databases', analytics: 'Analytics', devops: 'DevOps' },
   },
   el: {
-    projectType: { saas: 'SaaS / Εσωτερικό', websites: 'Ιστοσελίδα πελάτη', research: 'Έρευνα' },
+    projectType: { saas: 'SaaS / Εσωτερικό', websites: 'Ιστοσελίδα πελάτη', opensource: 'Ανοιχτός κώδικας', research: 'Έρευνα' },
     publication: 'Δημοσίευση',
     live: 'Online',
     repo: 'Repo',
@@ -458,7 +458,19 @@ const openProjectModal = (project) => {
   const mediaRoot = document.getElementById('modal-media')
   if (mediaRoot) {
     mediaRoot.innerHTML = ''
-    if (project.image) {
+    if (project.video) {
+      const video = el('video', {
+        src: project.video,
+        poster: project.image || '',
+        class: 'h-full w-full bg-black object-contain',
+        controls: true,
+        playsInline: true,
+        preload: 'none',
+        'aria-label': `${title} demo video`,
+      })
+      mediaRoot.appendChild(el('div', { class: 'aspect-[16/9] bg-black' }, [video]))
+      mediaRoot.classList.remove('hidden')
+    } else if (project.image) {
       const img = el('img', {
         src: project.image,
         alt: `${title} preview`,
@@ -721,14 +733,17 @@ const renderAll = () => {
 
   const saas = byType(projects, 'saas')
   const websites = byType(projects, 'websites')
+  const opensource = byType(projects, 'opensource')
   const research = byType(projects, 'research')
 
   const saasRoot = document.getElementById('work-saas')
   const websitesRoot = document.getElementById('work-websites')
+  const opensourceRoot = document.getElementById('work-opensource')
   const researchRoot = document.getElementById('work-research')
 
   if (saasRoot) saas.forEach((p) => saasRoot.appendChild(renderProjectCard(p)))
   if (websitesRoot) websites.forEach((p) => websitesRoot.appendChild(renderProjectCard(p)))
+  if (opensourceRoot) opensource.forEach((p) => opensourceRoot.appendChild(renderProjectCard(p)))
   if (researchRoot) research.forEach((p) => researchRoot.appendChild(renderProjectCard(p)))
 
   const experienceRoot = document.getElementById('experience-list')
@@ -778,6 +793,11 @@ const initScrollAnimations = () => {
 const initModalDismiss = () => {
   const modal = document.getElementById('project-modal')
   if (!modal) return
+
+  // Stop the demo video when the dialog closes (Esc, backdrop, or close button)
+  modal.addEventListener('close', () => {
+    modal.querySelectorAll('video').forEach((v) => v.pause())
+  })
 
   modal.addEventListener('click', (e) => {
     if (e.target !== modal) return

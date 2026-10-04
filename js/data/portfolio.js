@@ -279,6 +279,44 @@ export const PORTFOLIO = {
         ],
       },
     },
+    homefinance: {
+      type: 'opensource',
+      repo: 'https://github.com/Lefyd24/HomeFinance',
+      repoPublic: true,
+      url: 'https://lefyd24.github.io/HomeFinance/',
+      image: '/public/projects/homefinance/poster.webp',
+      video: '/public/projects/homefinance/demo.mp4',
+      en: {
+        title: 'Home Finance',
+        summary:
+          'Self-hosted household budget app: accounts, budgets, debts, goals, bank sync, investments and an AI advisor. One Docker container, one SQLite file, no subscription.',
+        tags: ['FastAPI', 'React', 'SQLite', 'Docker', 'PWA', 'Self-hosted'],
+        description:
+          'Open-source personal finance app built for a household and run on your own server. The data lives in a plain SQLite file you control, nothing phones home, and reports are deterministic math. The AI advisor looks up your real data and never does arithmetic itself.',
+        details: [
+          'Multi-user household with separate logins and invite-only registration',
+          'Accounts, budgets, debts, goals, investments and bank sync in one place',
+          'AI advisor grounded in your real data, with deterministic reports and calculators',
+          'Single Docker image, one port, one folder to back up',
+          'Installable PWA for phone and laptop, with CI and tagged releases',
+        ],
+      },
+      el: {
+        title: 'Home Finance',
+        summary:
+          'Self-hosted εφαρμογή οικογενειακού προϋπολογισμού: λογαριασμοί, budgets, χρέη, στόχοι, bank sync, επενδύσεις και AI σύμβουλος. Ένα Docker container, ένα αρχείο SQLite, χωρίς συνδρομή.',
+        tags: ['FastAPI', 'React', 'SQLite', 'Docker', 'PWA', 'Self-hosted'],
+        description:
+          'Εφαρμογή προσωπικών οικονομικών ανοιχτού κώδικα για νοικοκυριά, που τρέχει στον δικό σας server. Τα δεδομένα μένουν σε ένα απλό αρχείο SQLite υπό τον έλεγχό σας, τίποτα δεν στέλνεται εκτός, και οι αναφορές βασίζονται σε ντετερμινιστικούς υπολογισμούς. Ο AI σύμβουλος διαβάζει τα πραγματικά σας δεδομένα και δεν κάνει ποτέ αριθμητικές πράξεις.',
+        details: [
+          'Πολλοί χρήστες στο νοικοκυριό με ξεχωριστά logins και εγγραφή μόνο με πρόσκληση',
+          'Λογαριασμοί, budgets, χρέη, στόχοι, επενδύσεις και bank sync σε ένα σημείο',
+          'AI σύμβουλος βασισμένος στα πραγματικά σας δεδομένα, με ντετερμινιστικές αναφορές και υπολογιστές',
+          'Ένα Docker image, μία θύρα, ένας φάκελος για backup',
+          'PWA για κινητό και laptop, με CI και tagged releases',
+        ],
+      },
+    },
   },
 }
 
