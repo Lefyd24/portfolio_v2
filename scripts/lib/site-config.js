@@ -3,24 +3,15 @@ export const SITE = {
   baseUrl: process.env.SITE_BASE_URL || 'https://www.fthenos.work',
 
   /**
-   * Both apex and www URLs for sitemap entries (same paths on each origin).
+   * Origins listed in the sitemap. Only the canonical (www) origin: the apex
+   * domain redirects to it, and a sitemap should list canonical URLs only.
    */
-  getSitemapOrigins: () => {
-    const primary = SITE.baseUrl.replace(/\/$/, '')
-    const origins = new Set([primary])
-    const m = primary.match(/^(https?:\/\/)(www\.)?(.+)$/i)
-    if (m) {
-      const [, proto, www, host] = m
-      if (www) origins.add(`${proto}${host}`)
-      else origins.add(`${proto}www.${host}`)
-    }
-    return [...origins]
-  },
+  getSitemapOrigins: () => [SITE.baseUrl.replace(/\/$/, '')],
   author: {
     name: 'Lefteris Fthenos',
     bio: {
-      en: 'Full stack developer and analytics lead — shipping Django, FastAPI, and Power BI solutions for teams worldwide.',
-      el: 'Full stack developer και analytics lead — λύσεις Django, FastAPI και Power BI για ομάδες παγκοσμίως.',
+      en: 'Full stack developer and business analytics lead at Mitsis Group in Heraklion, Crete. Builds Django and FastAPI business platforms, Power BI reporting and websites.',
+      el: 'Full stack developer και υπεύθυνος business analytics στον όμιλο Mitsis, στο Ηράκλειο Κρήτης. Πλατφόρμες σε Django και FastAPI, αναφορές Power BI και ιστοσελίδες.',
     },
     image: '/public/og-image.png',
     links: {

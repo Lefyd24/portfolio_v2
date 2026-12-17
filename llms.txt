@@ -1,0 +1,60 @@
+# Lefteris Fthenos
+
+> Full stack developer and Power BI consultant in Heraklion, Crete. I build Django and FastAPI business platforms, analytics dashboards and bilingual websites.
+
+I lead business analytics and build enterprise software for a multi-property hospitality group. I ship internal SaaS platforms (Power Automate, Power Apps, Django, FastAPI), analytics dashboards with Power BI and SQL, and client websites with clean, bilingual UX.
+
+I studied Accounting & Finance and then Business Analytics at the Athens University of Economics and Business (AUEB), where I finished my MSc second in my class with a GPA of 9.01/10. The finance background is why my software starts from the process: who approves what, which numbers have to reconcile, and where the spreadsheet breaks.
+
+Since 2022 I have worked at Mitsis Group, moving from Business Analyst to Business Analytics Assistant Manager. I lead the group’s internal software (budgeting, cash flow, attendance and invoicing platforms used across its hotels) and the Power BI reporting built on top of it. Alongside that, I build websites for businesses in Greece.
+
+## Contact
+
+- Email: contact@fthenos.work
+- LinkedIn: https://www.linkedin.com/in/eleftherios-fthenos
+- GitHub: https://github.com/Lefyd24
+- Location: Heraklion, Crete, Greece (GMT+2). Works remotely with clients anywhere.
+- Languages: Greek (native), English (C2)
+
+## Services
+
+- Internal platforms: Django, Flask and FastAPI apps with single sign-on, role-based approvals, audit trails, Excel exports and embedded reports.
+- Analytics & BI: SQL models, Power BI dashboards and ETL pipelines that replace manual, spreadsheet-based reporting.
+- Websites: Fast, bilingual, search-ready websites that the client can update without calling a developer.
+
+## Client websites
+
+- [Konxa Experiences](https://konxa.gr/): Eco and agrotourism website for an experience business in Halkidiki. A fast React site with a Git-backed CMS the client edits directly, deployed on Cloudflare Pages.
+- [George Karaviotis Law Firm](https://karaviotislaw.gr/): Bilingual (EN/EL) website for an EU-qualified law firm in Heraklion, Crete, covering corporate, M&A, real estate, immigration, environmental and labour law. Contact form runs on Cloudflare Functions.
+
+## Internal platforms at Mitsis Group (private)
+
+- Mitsis Budget: Budget planning and forecasting for a hotel group with 24 properties. Replaces spreadsheets with one system for procurement, revenue, payroll and other budgets, with approvals and embedded reporting.
+- Cash Flow Management: Group-wide cash flow planning. Accountants submit payment and revenue plans, finance and executive leadership approve in two stages, and Power BI handles the reporting.
+- Attendance & Shift Planning: Daily attendance and weekly shift planning for every hotel and company in the group. Managers review attendance in a staged approval flow that ends in payroll, and staff get a passwordless self-service portal.
+- Proforma Invoice Generator: Builds Excel proforma invoices from hotel reservation data. Users pick hotels and dates, the documents are generated in the background, and the app notifies them when ready.
+- Guest Review Analytics: Reporting tool on top of the TrustYou guest review API. Scores, sentiment and review text by hotel and period, with quality and department reports exported to Excel.
+
+## Open source
+
+- [Home Finance](https://lefyd24.github.io/HomeFinance/): Self-hosted household budget app: accounts, budgets, debts, goals, bank sync, investments and an AI advisor. One Docker container, one SQLite file, no subscription.
+
+## Research
+
+- [HConVRP Solver](https://github.com/Lefyd24/HConVRP): MSc thesis: a solver and web app for the Consistent Vehicle Routing Problem with a heterogeneous fleet. Tabu Search with a Variable Neighbourhood Descent component, plus datasets and result visualization.
+- [Forest Fire & Smoke Detection](https://forestfiresmokedetection.streamlit.app/): MSc project comparing YOLOv8 and YOLOv7 for forest fire and smoke detection under identical training settings. Streamlit app, model weights and inference-time benchmarks on 2,750 test images.
+
+## Experience
+
+- Jan 2025 – Present: Business Analytics Assistant Manager, Mitsis Group
+- Mar 2024 – Present: Project Manager (parallel role), Mitsis Group
+- Aug 2023 – Jan 2025: Senior Business Analyst, Mitsis Group
+- Oct 2022 – Aug 2023: Business Analyst, Mitsis Group
+- Mar 2019 – Mar 2021: Project Coordinator, DayTrip4U / TripGiant Ltd.
+
+## Pages
+
+- [Homepage (English)](https://www.fthenos.work/)
+- [Homepage (Greek)](https://www.fthenos.work/el/)
+- [Feed: essays and notes](https://www.fthenos.work/feed/)
+- [RSS](https://www.fthenos.work/feed.xml)
