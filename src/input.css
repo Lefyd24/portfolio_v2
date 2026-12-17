@@ -2,122 +2,870 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Polish layer on top of the original design. Shared motion tokens:
+   --ease-out: soft deceleration for hovers and reveals
+   --ease-spring: slight overshoot for things that pop in (dialog, menu) */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  /* Rest and lift use the same three layers, so hover interpolates smoothly
+     instead of snapping between two different shadow lists. */
+  --shadow-rest: 0 1px 2px rgb(15 31 53 / 0.05), 0 2px 6px -2px rgb(15 31 53 / 0.05), 0 8px 16px -12px rgb(30 58 95 / 0);
+  --shadow-lift: 0 2px 4px rgb(15 31 53 / 0.04), 0 12px 24px -12px rgb(15 31 53 / 0.16), 0 28px 48px -24px rgb(30 58 95 / 0.24);
+}
+
+.dark {
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px -2px rgb(0 0 0 / 0.2), 0 8px 16px -12px rgb(0 0 0 / 0);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 12px 24px -12px rgb(0 0 0 / 0.5), 0 28px 48px -24px rgb(0 0 0 / 0.6);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html.modal-open {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.navy.500');
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .dark :focus-visible {
+    outline-color: theme('colors.navy.400');
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  label[for],
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  ::selection {
+    background: rgb(30 58 95 / 0.18);
+  }
+
+  /* Theme switch: the new theme is revealed as a circle from the toggle
+     (js/site.js); the default cross-fade is turned off so only the circle moves. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
 @layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink-950 focus:shadow-lg;
+  }
+
+  .label {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-slate-600 dark:text-slate-400;
+  }
+
+  /* ---------- header ---------- */
+  .site-header {
+    @apply fixed inset-x-0 top-0 z-40 border-b border-transparent pt-[env(safe-area-inset-top)];
+    transition:
+      background-color 0.35s ease,
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .site-header[data-scrolled='true'],
+  .site-header[data-menu-open='true'] {
+    @apply border-slate-200/70 bg-slate-50/80 backdrop-blur-xl backdrop-saturate-150 dark:border-slate-800/70 dark:bg-ink-950/80;
+    box-shadow: 0 8px 24px -18px rgb(15 31 53 / 0.25);
+  }
+
+  .site-header[data-menu-open='true'] {
+    @apply bg-slate-50 dark:bg-ink-950;
+  }
+
+  .brand {
+    @apply inline-flex h-10 items-center rounded-lg text-ink-950 transition-colors duration-200 hover:text-navy-600 dark:text-white dark:hover:text-navy-400;
+  }
+
+  .nav-link {
+    @apply relative inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium text-slate-600 dark:text-slate-400;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .nav-link:hover {
+    @apply bg-slate-900/[0.04] text-ink-950 dark:bg-white/[0.06] dark:text-white;
+  }
+
+  .nav-link[aria-current] {
+    @apply text-ink-950 dark:text-white;
+  }
+
+  .nav-indicator {
+    @apply pointer-events-none absolute -bottom-1 left-0 h-[2px] rounded-full bg-navy-500 opacity-0 dark:bg-navy-400;
+    width: var(--w, 0);
+    transform: translateX(var(--x, 0));
+    transition:
+      transform 0.5s var(--ease-out),
+      width 0.5s var(--ease-out),
+      opacity 0.25s ease;
+  }
+
+  .nav-indicator[data-visible='true'] {
+    @apply opacity-100;
+  }
+
+  .icon-btn {
+    @apply inline-flex h-10 min-w-10 items-center justify-center rounded-xl px-2 text-slate-700 dark:text-slate-300;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s var(--ease-out);
+  }
+
+  .icon-btn:hover {
+    @apply bg-slate-900/[0.05] text-ink-950 dark:bg-white/10 dark:text-white;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.92);
+  }
+
+  /* Sun/moon swap with a small turn. */
+  #theme-toggle svg {
+    transition: transform 0.5s var(--ease-spring);
+  }
+
+  #theme-toggle:hover svg {
+    transform: rotate(-20deg);
+  }
+
+  .icon-btn .menu-icon-close {
+    display: none;
+  }
+
+  .icon-btn[aria-expanded='true'] .menu-icon-open {
+    display: none;
+  }
+
+  .icon-btn[aria-expanded='true'] .menu-icon-close {
+    display: block;
+  }
+
+  /* Mobile menu: height animates via the 0fr -> 1fr grid-row trick. */
+  .mobile-menu {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    border-top: 1px solid transparent;
+    transition:
+      grid-template-rows 0.4s var(--ease-out),
+      visibility 0s linear 0.4s,
+      border-color 0.3s ease;
+  }
+
+  .mobile-menu[data-open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    @apply border-slate-200 dark:border-slate-800;
+    transition:
+      grid-template-rows 0.4s var(--ease-out),
+      visibility 0s,
+      border-color 0.3s ease;
+  }
+
+  .mobile-link {
+    @apply flex min-h-[52px] items-center border-b border-slate-200/80 text-lg font-semibold text-ink-950 transition-colors hover:text-navy-600 dark:border-slate-800 dark:text-white dark:hover:text-navy-400;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s var(--ease-out),
+      color 0.2s ease;
+  }
+
+  .mobile-menu[data-open] .mobile-link {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mobile-menu[data-open] li:nth-child(2) .mobile-link { transition-delay: 40ms; }
+  .mobile-menu[data-open] li:nth-child(3) .mobile-link { transition-delay: 80ms; }
+  .mobile-menu[data-open] li:nth-child(4) .mobile-link { transition-delay: 120ms; }
+  .mobile-menu[data-open] li:nth-child(5) .mobile-link { transition-delay: 160ms; }
+  .mobile-menu[data-open] li:nth-child(6) .mobile-link { transition-delay: 200ms; }
+
+  .mobile-link[aria-current] {
+    @apply text-navy-600 dark:text-navy-400;
+  }
+
+  /* ---------- buttons ---------- */
+  /* Dark navy with a faint top highlight; lifts on hover, presses on click. */
+  .btn-primary,
+  .btn-contact {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold text-white;
+    background: linear-gradient(180deg, #23456c 0%, theme('colors.navy.600') 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 1px 2px rgb(15 31 53 / 0.25),
+      0 4px 12px -4px rgb(21 42 69 / 0.45);
+    transition:
+      transform 0.25s var(--ease-out),
+      box-shadow 0.25s var(--ease-out),
+      filter 0.2s ease;
+  }
+
+  .btn-primary {
+    @apply h-11 px-4 text-sm;
+  }
+
+  .btn-contact {
+    @apply mr-1 h-9 px-3.5 text-sm;
+  }
+
+  .btn-primary:hover,
+  .btn-contact:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.12);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 2px 4px rgb(15 31 53 / 0.2),
+      0 10px 22px -8px rgb(21 42 69 / 0.55);
+  }
+
+  .btn-primary:active,
+  .btn-contact:active {
+    transform: translateY(0) scale(0.98);
+    filter: brightness(0.96);
+  }
+
+  .dark .btn-primary,
+  .dark .btn-contact {
+    @apply text-ink-950;
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      0 4px 14px -6px rgb(51 153 255 / 0.35);
+  }
+
+  .btn-secondary {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white/70 px-4 text-sm font-semibold text-navy-600 backdrop-blur dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-100;
+    box-shadow: var(--shadow-rest);
+    transition:
+      transform 0.25s var(--ease-out),
+      box-shadow 0.25s var(--ease-out),
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .btn-secondary:hover {
+    @apply border-navy-500/30 bg-white dark:border-slate-500 dark:bg-slate-800;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  /* Card buttons (Live / Repo), shared with the modal. */
+  .chip-live,
+  .chip-ghost {
+    @apply inline-flex items-center gap-1.5 font-semibold;
+    transition:
+      transform 0.2s var(--ease-out),
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .chip-live {
+    @apply rounded-lg border border-navy-400/30 bg-navy-500/10 px-2.5 py-1.5 text-xs text-navy-600 hover:bg-navy-500/15 hover:text-navy-700 dark:border-navy-400/25 dark:bg-navy-500/20 dark:text-navy-400 dark:hover:bg-navy-500/30;
+  }
+
+  .chip-ghost {
+    @apply gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 hover:bg-white hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700;
+  }
+
+  .chip-live,
+  .chip-ghost {
+    box-shadow: 0 1px 2px rgb(15 31 53 / 0), 0 4px 10px -6px rgb(15 31 53 / 0);
+  }
+
+  .chip-live:hover,
+  .chip-ghost:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 1px 2px rgb(15 31 53 / 0.06), 0 4px 10px -6px rgb(15 31 53 / 0.2);
+  }
+
+  .chip-live:active,
+  .chip-ghost:active {
+    transform: scale(0.97);
+  }
+
+  .text-link {
+    @apply inline-flex items-center gap-1.5 font-semibold text-navy-600 underline decoration-navy-500/30 decoration-1 underline-offset-4 transition-colors duration-200 hover:decoration-navy-500 dark:text-navy-400 dark:decoration-navy-400/40 dark:hover:decoration-navy-400;
+  }
+
+  .link-draw {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1.5px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.45s var(--ease-out);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding-bottom: 2px;
+  }
+
+  a:hover .link-draw,
+  a:focus-visible .link-draw {
+    background-size: 100% 1.5px;
+  }
+
+  /* ---------- sections ---------- */
+  .section {
+    @apply py-16 md:py-24;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold tracking-tight text-ink-950 dark:text-white md:text-3xl;
+  }
+
+  .section-intro {
+    @apply mt-4 text-base leading-relaxed text-slate-700 dark:text-slate-200;
+  }
+
+  /* ---------- cards ---------- */
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white dark:border-slate-700/80 dark:bg-slate-900;
+    box-shadow: var(--shadow-rest);
+  }
+
+  /* Lift + deeper, navy-tinted shadow on hover. */
+  .card-lift {
+    transition:
+      transform 0.6s var(--ease-out),
+      box-shadow 0.6s var(--ease-out),
+      border-color 0.4s ease;
+  }
+
+  .card-lift:hover,
+  .card-lift:focus-within {
+    @apply border-navy-500/25 dark:border-slate-600;
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .card-glass-lift {
+    transition:
+      transform 0.45s var(--ease-out),
+      box-shadow 0.45s var(--ease-out);
+  }
+
+  .card-glass-lift:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 2px 6px rgb(15 31 53 / 0.04),
+      0 18px 40px -18px rgb(30 58 95 / 0.28);
+  }
+
+  .dark .card-glass-lift:hover {
+    box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.6);
+  }
+
+  /* Soft light that follows the pointer (position set in js/main.js). */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .spotlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(30 58 95 / 0.07), transparent 45%);
+    transition: opacity 0.4s ease;
+  }
+
+  .dark .spotlight::before {
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(51 153 255 / 0.1), transparent 45%);
+  }
+
+  .spotlight:hover::before {
+    opacity: 1;
+  }
+
+  .card-media img {
+    transition: transform 0.9s var(--ease-out);
+  }
+
+  .group:hover .card-media img {
+    transform: scale(1.04);
+  }
+
+  .tile {
+    @apply rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800;
+  }
+
+  .tile-hover {
+    transition:
+      transform 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out),
+      background-color 0.25s ease;
+  }
+
+  .tile-hover:hover {
+    @apply bg-white dark:bg-slate-700/70;
+    transform: translateY(-2px);
+  }
+
+  .skill-chip {
+    box-shadow: 0 1px 2px rgb(15 31 53 / 0), 0 4px 10px -6px rgb(15 31 53 / 0);
+    transition:
+      transform 0.35s var(--ease-out),
+      box-shadow 0.35s var(--ease-out),
+      background-color 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .skill-chip img {
+    transition: transform 0.35s var(--ease-spring);
+  }
+
+  .skill-chip:hover {
+    @apply border-navy-500/25 bg-white dark:border-slate-600 dark:bg-slate-700/70;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-rest);
+  }
+
+  .skill-chip:hover {
+    box-shadow: 0 1px 2px rgb(15 31 53 / 0.05), 0 4px 10px -6px rgb(15 31 53 / 0.18);
+  }
+
+  .skill-chip:hover img {
+    transform: scale(1.15) rotate(-4deg);
+  }
+
+  /* Whole-card click target for the project modal. */
+  .card-open {
+    @apply text-left transition-colors duration-200 group-hover:text-navy-600 dark:group-hover:text-navy-400;
+  }
+
+  .card-open::after {
+    content: '';
+    @apply absolute inset-0 z-0;
+  }
+
+  .card-open:focus-visible {
+    outline: none;
+  }
+
+  .card-open:focus-visible::after {
+    border-radius: 1rem;
+    outline: 2px solid theme('colors.navy.500');
+    outline-offset: 3px;
+  }
+
+  /* ---------- about: services ---------- */
+  .services .service {
+    @apply flex flex-col border-b border-slate-200 py-7 dark:border-slate-800 md:border-b-0 md:py-8 md:pr-8;
+  }
+
+  .services .service + .service {
+    @apply md:border-l md:pl-8;
+  }
+
+  /* ---------- badges ---------- */
+  /* Cards without a screenshot get a soft navy wash in the top-left corner:
+     depth for the glass badge, and a quiet header area for the card. */
+  .card-tinted {
+    background-image:
+      radial-gradient(95% 75% at 0% 0%, rgb(30 58 95 / 0.13), transparent 62%),
+      radial-gradient(60% 50% at 20% 0%, rgb(51 153 255 / 0.12), transparent 70%);
+  }
+
+  .dark .card-tinted {
+    background-image:
+      radial-gradient(90% 70% at 0% 0%, rgb(51 153 255 / 0.1), transparent 60%),
+      radial-gradient(60% 50% at 18% 0%, rgb(30 58 95 / 0.25), transparent 70%);
+  }
+
+  .tech-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-gradient-to-b from-white to-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:from-slate-800 dark:to-slate-800/60 dark:text-slate-200;
+    box-shadow: 0 1px 1px rgb(15 31 53 / 0.04);
+  }
+
+  .tech-badge img {
+    @apply h-3.5 w-3.5 shrink-0;
+  }
+
+  .pub-box {
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.35s var(--ease-out);
+  }
+
+  .pub-box:hover {
+    @apply border-navy-400/60 bg-white dark:bg-slate-700;
+    transform: translateY(-1px);
+  }
+
+  /* ---------- experience timeline ---------- */
+  .xp-timeline {
+    @apply relative pl-14 md:pl-16;
+  }
+
+  /* Track + navy fill that grows with scroll (--progress from js/main.js). */
+  .xp-timeline::before,
+  .xp-fill {
+    content: '';
+    @apply absolute bottom-6 left-[19px] top-12 w-[2px] rounded-full;
+  }
+
+  .xp-timeline::before {
+    @apply bg-slate-200 dark:bg-slate-800;
+  }
+
+  .xp-fill {
+    @apply origin-top bg-gradient-to-b from-navy-500 to-navy-400;
+    transform: scaleY(var(--progress, 1));
+    transition: transform 0.15s linear;
+  }
+
+  .js .xp-fill {
+    transform: scaleY(var(--progress, 0));
+  }
+
+  .xp-company-head {
+    @apply relative min-h-10;
+  }
+
+  .xp-node {
+    @apply absolute -left-14 top-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold tracking-wide text-white md:-left-16;
+    background: linear-gradient(180deg, #23456c 0%, theme('colors.navy.600') 100%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  }
+
+  .dark .xp-node {
+    background: linear-gradient(180deg, #2c5a8f 0%, #1a3556 100%);
+  }
+
+  .xp-role {
+    @apply relative;
+  }
+
+  /* Dot on the track, with a short connector into the card. */
+  .xp-dot {
+    @apply absolute -left-[42px] top-6 h-3.5 w-3.5 rounded-full border-2 border-slate-300 bg-slate-50 dark:border-slate-600 dark:bg-ink-950 md:-left-[50px];
+    transition:
+      border-color 0.4s ease,
+      background-color 0.4s ease;
+  }
+
+  .xp-dot::after {
+    content: '';
+    @apply absolute left-full top-1/2 h-px w-[22px] -translate-y-1/2 bg-slate-200 dark:bg-slate-700 md:w-[30px];
+  }
+
+  .xp-role[data-reached] .xp-dot,
+  html:not(.js) .xp-dot {
+    @apply border-navy-500 bg-white dark:border-navy-400 dark:bg-ink-950;
+  }
+
+  /* Current roles: solid dot, and "Present" in the date line carries the meaning. */
+  .xp-role.is-current .xp-dot {
+    @apply border-navy-500 bg-navy-500 dark:border-navy-400 dark:bg-navy-400;
+  }
+
+  /* ---------- contact ---------- */
+  .email-card {
+    transition:
+      transform 0.45s var(--ease-out),
+      box-shadow 0.45s var(--ease-out);
+  }
+
+  .email-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 4px 10px -2px rgb(15 31 53 / 0.2),
+      0 26px 50px -20px rgb(21 42 69 / 0.6);
+  }
+
+  .email-card > span[aria-hidden='true'] {
+    transition: transform 1.2s var(--ease-out);
+  }
+
+  .email-card:hover > span[aria-hidden='true']:first-child {
+    transform: translate(-24px, 16px) scale(1.15);
+  }
+
+  .email-card:hover > span[aria-hidden='true']:nth-child(2) {
+    transform: translate(-40px, -10px) scale(1.1);
+  }
+
+  /* ---------- dialog ---------- */
+  .project-modal {
+    @apply m-auto max-h-[min(88dvh,880px)] w-[min(720px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-2xl bg-white p-0 text-ink-950 ring-1 ring-slate-200/80 dark:bg-slate-900 dark:text-slate-100 dark:ring-slate-700/70;
+    box-shadow:
+      0 24px 60px -12px rgb(15 31 53 / 0.35),
+      0 8px 20px -8px rgb(15 31 53 / 0.2);
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    transition:
+      opacity 0.25s ease,
+      transform 0.45s var(--ease-spring),
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  .project-modal[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    .project-modal[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+    }
+  }
+
+  .project-modal::backdrop {
+    background-color: rgb(15 23 42 / 0);
+    backdrop-filter: blur(0);
+    transition:
+      background-color 0.3s ease,
+      backdrop-filter 0.3s ease,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  .project-modal[open]::backdrop {
+    background-color: rgb(15 23 42 / 0.45);
+    backdrop-filter: blur(6px);
+  }
+
+  @starting-style {
+    .project-modal[open]::backdrop {
+      background-color: rgb(15 23 42 / 0);
+      backdrop-filter: blur(0);
+    }
+  }
+
+  /* Header stays visible while long content scrolls under it. */
+  .modal-head {
+    @apply sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200/80 bg-white/85 px-5 py-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/85 md:px-6;
+  }
+
+  .modal-close {
+    @apply -mr-1 inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-600 ring-1 ring-slate-200 dark:text-slate-300 dark:ring-slate-700;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.35s var(--ease-spring);
+  }
+
+  .modal-close:hover {
+    @apply bg-slate-100 text-ink-950 dark:bg-slate-800 dark:text-white;
+    transform: rotate(90deg);
+  }
+
+  .modal-close:active {
+    transform: rotate(90deg) scale(0.9);
+  }
+
+  /* Content settles in one block after another when the dialog opens. */
+  .project-modal[open] .modal-body > :not([hidden]) {
+    animation: modal-item-in 0.5s var(--ease-out) both;
+  }
+
+  .project-modal[open] .modal-body > :nth-child(2) { animation-delay: 50ms; }
+  .project-modal[open] .modal-body > :nth-child(3) { animation-delay: 100ms; }
+  .project-modal[open] .modal-body > :nth-child(4) { animation-delay: 150ms; }
+  .project-modal[open] .modal-body > :nth-child(5) { animation-delay: 200ms; }
+
+  @keyframes modal-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  /* Phones: the dialog becomes a bottom sheet that slides up. */
+  @media (max-width: 639px) {
+    .project-modal {
+      @apply mb-0 max-h-[90dvh] w-full max-w-none rounded-b-none rounded-t-3xl;
+      transform: translateY(100%);
+      transition:
+        opacity 0.2s ease,
+        transform 0.45s var(--ease-out),
+        overlay 0.45s allow-discrete,
+        display 0.45s allow-discrete;
+    }
+
+    .project-modal[open] {
+      transform: none;
+    }
+
+    @starting-style {
+      .project-modal[open] {
+        transform: translateY(100%);
+      }
+    }
+
+    .modal-head::before {
+      content: '';
+      @apply absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-slate-300 dark:bg-slate-600;
+    }
+
+    .modal-head {
+      @apply pt-6;
+    }
+  }
+
+  /* ---------- scroll reveal (one-shot) ---------- */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.8s ease,
+      transform 0.9s var(--ease-out);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js [data-reveal='card'] {
+    transform: translateY(28px) scale(0.98);
+    filter: blur(4px);
+    transition:
+      opacity 0.8s ease,
+      transform 1s var(--ease-out),
+      filter 0.8s ease,
+      box-shadow 0.6s var(--ease-out),
+      border-color 0.4s ease;
+    transition-delay: var(--d, 0ms);
+  }
+
+  .js [data-reveal='card'].is-in {
+    filter: none;
+  }
+
+  /* Once revealed (js/site.js adds .is-done), hovers run at their own pace. */
+  .js [data-reveal].is-done {
+    transition-delay: 0ms;
+  }
+
+  .js [data-reveal='card'].is-done {
+    transition:
+      opacity 0.8s ease,
+      transform 0.6s var(--ease-out),
+      box-shadow 0.6s var(--ease-out),
+      border-color 0.4s ease;
+  }
+
+  .js .hero-step {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.8s ease,
+      transform 0.9s var(--ease-out);
+    transition-delay: var(--d, 0ms);
+  }
+
+  .js .hero.is-in .hero-step {
+    opacity: 1;
+    transform: none;
+  }
+
+  .js .hero.is-in .hero-step.card-glass-lift {
+    transition:
+      opacity 0.8s ease var(--d, 0ms),
+      transform 0.45s var(--ease-out),
+      box-shadow 0.45s var(--ease-out);
+  }
+
+  /* ---------- glass (original site styles) ---------- */
   .glass {
-    @apply bg-white/60 backdrop-blur-xl backdrop-saturate-150 ring-1 ring-white/20;
-    @apply dark:bg-slate-800/45 dark:backdrop-saturate-100 dark:ring-slate-500/20;
+    @apply bg-white/60 ring-1 ring-white/20 backdrop-blur-xl backdrop-saturate-150;
+    @apply dark:bg-slate-800/45 dark:ring-slate-500/20 dark:backdrop-saturate-100;
     @apply transition-colors duration-300 ease-in-out;
   }
 
   .glass-hover {
-    @apply transition-colors duration-200;
-    @apply hover:bg-white/80 hover:ring-white/30;
+    @apply transition-colors duration-200 hover:bg-white/80 hover:ring-white/30;
     @apply dark:hover:bg-slate-900/75 dark:hover:ring-slate-400/25;
   }
 
   .glass-btn {
-    @apply glass glass-hover;
-    @apply text-slate-700 hover:text-slate-900;
-    @apply dark:text-slate-200 dark:hover:text-white;
+    @apply glass glass-hover text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white;
   }
 
   .glass-card {
-    @apply glass;
-    @apply shadow-[0_8px_32px_rgba(0,0,0,0.04)];
-    @apply dark:shadow-[0_8px_32px_rgba(0,0,0,0.25)];
-    @apply transition-shadow duration-300 ease-in-out;
+    @apply glass shadow-[0_8px_32px_rgba(0,0,0,0.04)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.25)];
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal],
+    .js .hero-step {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+    }
+
+    .card-lift:hover,
+    .card-glass-lift:hover,
+    .email-card:hover,
+    .tile-hover:hover,
+    .skill-chip:hover,
+    .btn-primary:hover,
+    .btn-secondary:hover,
+    .btn-contact:hover {
+      transform: none;
+    }
+
+    .group:hover .card-media img {
+      transform: none;
+    }
   }
 }
 
 @layer base {
-  ::-webkit-scrollbar {
-    width: 10px;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.55);
-    border-radius: 999px;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: rgba(148, 163, 184, 0.75);
-  }
-
-  .dark ::-webkit-scrollbar-thumb {
-    background: rgba(51, 65, 85, 0.85);
-  }
-
-  .dark ::-webkit-scrollbar-thumb:hover {
-    background: rgba(71, 85, 105, 0.95);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    html:focus-within {
-      scroll-behavior: auto;
-    }
-  }
-
-  .speed-dial-menu {
-    contain: layout paint;
-    transition: opacity 0.08s ease-out;
-  }
-
-  .speed-dial-menu[data-open] {
-    @apply opacity-100 pointer-events-auto visible;
-  }
-
-  .speed-dial-menu .glass-card {
-    contain: layout paint;
-    backdrop-filter: blur(16px) saturate(1.2);
-  }
-
-  .speed-dial-menu .speed-dial-item {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-
-  @keyframes speed-dial-item-in {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .speed-dial-menu[data-open] .speed-dial-item {
-    animation: speed-dial-item-in 0.25s ease-out forwards;
-  }
-
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(1) { animation-delay: 60ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(2) { animation-delay: 90ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(3) { animation-delay: 120ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(4) { animation-delay: 150ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(5) { animation-delay: 180ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(6) { animation-delay: 210ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(7) { animation-delay: 240ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(8) { animation-delay: 270ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(9) { animation-delay: 300ms; }
-  .speed-dial-menu[data-open] .speed-dial-item:nth-child(10) { animation-delay: 330ms; }
-
-  @media (prefers-reduced-motion: reduce) {
-    .speed-dial-menu {
-      transition: none;
-    }
-
-    .speed-dial-menu .speed-dial-item {
-      opacity: 1;
-      transform: none;
-      animation: none;
-    }
-  }
-
-  .lang-dropdown-menu {
-    transition: opacity 0.15s ease-out;
-  }
-
-  .lang-dropdown-menu[data-open] {
-    @apply opacity-100 pointer-events-auto visible;
-  }
-
   /* Feed: inline citation superscripts + Sources block (see markdown-parser citations) */
   .article-body sup.citation-ref {
     @apply ms-0.5 align-[0.12em] text-[0.72em] font-normal leading-none;
@@ -159,4 +907,3 @@
     @apply inline-flex shrink-0 pt-0.5 text-sm font-medium text-slate-400 no-underline hover:text-navy-600 dark:text-slate-500 dark:hover:text-sky-400;
   }
 }
-

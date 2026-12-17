@@ -1,80 +1,50 @@
-# Lefteris Fthenos - Developer Portfolio
+# Lefteris Fthenos, portfolio
 
-A modern, petrol-themed portfolio with 3D effects, glassmorphism, and a rich UI. Built with vanilla HTML, CSS, and JavaScript.
+Bilingual (EN / EL) static portfolio and feed, deployed on Cloudflare Pages.
+Plain HTML, Tailwind CSS and a little vanilla JS. Every page is rendered to
+static HTML at build time, so search engines and AI assistants read the full
+content without running JavaScript.
 
-## Features
+## Editing content
 
-- **Language switcher** - Toggle between English (EN) and Greek (ΕΛ)
-- **Brightness control** - Adjust page brightness (dim, normal, bright)
-- **Subtle animated background** - Soft moving clouds/shadows (CSS, non-distracting)
-- **Glassmorphism** - Frosted glass cards, panels, and timeline
-- **Petrol + amber palette** - Dark teal primary with warm amber accents
-- **Bento grid** - Modern project layout with varied card sizes
-- **Project modals** - Click any project for detailed view (bilingual)
-- **GSAP ScrollTrigger** - Smooth scroll animations
+| What | Where |
+| --- | --- |
+| Projects, roles, skills (both languages) | `js/data/portfolio.js` |
+| Homepage copy, meta title/description | `scripts/lib/home-content.js` |
+| Header / navigation (all pages) | `scripts/lib/site-header.js` |
+| Feed posts | `content/feed/{en,el}/*.md` |
 
-- **Responsive design** - Mobile-first, works on all devices
+`index.html`, `el/index.html`, `llms.txt`, `sitemap.xml`, the RSS feeds and
+everything under `feed/` are generated. Do not edit them by hand; run the build.
 
-## Tech Stack
-
-- HTML5, CSS3, Vanilla JavaScript
-- GSAP 3 + ScrollTrigger
-- Google Fonts (Plus Jakarta Sans, Outfit)
-
-## Running Locally
-
-1. Open `index.html` in a browser, or
-2. Use a local server (e.g. `npx serve .` or `python -m http.server`)
+## Commands
 
 ```bash
-npx serve .
-# or
-python3 -m http.server 8000
+npm install
+npm run build      # home pages + feed + CSS
+npm run dev        # build, then serve on http://localhost:3000
+npm run watch:css  # rebuild CSS while editing styles
 ```
 
-## Deployment
-
-### Cloudflare Pages (configured)
-
-**Option A: Git-based (recommended)**
-
-1. Push this repo to GitHub
-2. Go to [Cloudflare Dashboard](https://dash.cloudflare.com/) → Workers & Pages → Create → Pages → Connect to Git
-3. Select your repo and configure:
-   - **Build command:** `npm install && npm run build`
-   - **Build output directory:** `.` (project root)
-4. Deploy. The `wrangler.toml` in the repo is used for Pages configuration
-
-**Option B: CLI deploy**
-
-```bash
-npm run deploy
-```
-
-Requires [Wrangler CLI](https://developers.cloudflare.com/workers/wrangler/install-and-update/) and `wrangler login` first.
-
----
-
-Static site – also deployable to GitHub Pages, Netlify, Vercel, or any static host.
+`build` runs `build:home` (homepages + llms.txt), then `build:feed` (articles,
+tags, RSS, sitemap, and the "latest article" link on the homepages), then
+`build:css`.
 
 ## Structure
 
 ```
-├── index.html
-├── css/styles.css
-├── js/
-│   ├── main.js
-│   ├── i18n.js
-│   └── data/
-│       └── portfolio.js    ← Edit this to update skills, projects, experience
-
-└── README.md
+scripts/build-home.js        homepage renderer (EN + EL) and llms.txt
+scripts/build-feed.js        feed renderer, RSS, sitemap
+scripts/lib/                 shared header, copy, generators
+js/site.js                   theme, header, mobile menu, scroll reveal (all pages)
+js/main.js                   homepage: hero motion, scroll-spy, timeline, project modal
+js/feed-page.js              feed pages
+js/lib/skill-icons.js        tech logos (shared by build and browser)
+src/input.css                Tailwind source and component styles
+templates/article-shell.html feed page shell
 ```
 
-## Updating Content
+## Deployment
 
-Edit `js/data/portfolio.js` to update your portfolio:
-
-- **Skills** – Add/remove/edit items in the `skills` array. Each has `id`, `i18nKey` (matches `js/i18n.js`), and `tags`.
-- **Experience** – Add/remove/edit jobs. Greek translations live in `js/i18n.js` under `experience.job1`, `job2`, etc.
-- **Projects** – Add a new key with `en` and `el` objects. Each needs: `title`, `summary`, `tags`, `description`, `details`, `tagsFull`.
+Cloudflare Pages, build command `npm install && npm run build`, output
+directory `.` (see `wrangler.toml`). Manual deploy: `npm run deploy`.

@@ -3,19 +3,20 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run build:css && npx serve .",
-    "build": "npm run build:feed && npm run build:css",
+    "dev": "npm run build && npx serve .",
+    "build": "npm run build:home && npm run build:feed && npm run build:css",
     "build:feed": "node ./scripts/build-feed.js",
     "build:css": "tailwind -i ./src/input.css -o ./public/output.css --minify",
     "watch:feed": "node ./scripts/watch-feed.js",
     "watch:css": "tailwind -i ./src/input.css -o ./public/output.css --watch",
-    "deploy": "npm run build && npx wrangler pages deploy . --project-name=portfolio"
+    "deploy": "npm run build && npx wrangler pages deploy . --project-name=portfolio",
+    "build:home": "node ./scripts/build-home.js"
   },
   "devDependencies": {
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.6",
-    "react": "^19.2.4",
-    "tailwindcss": "^3.4.10"
+    "tailwindcss": "^3.4.10",
+    "react": "^19.2.4"
   },
   "dependencies": {
     "@fontsource/noto-sans": "^5.2.10",

@@ -8,6 +8,7 @@ import { writeSitemap } from './lib/sitemap-generator.js'
 import { writeRss } from './lib/rss-generator.js'
 import { SITE } from './lib/site-config.js'
 import { renderArticleOgPng } from './lib/article-og-image.js'
+import { renderLatestLink, replaceLatestBlock } from './lib/latest-article.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.join(__dirname, '..')
@@ -99,10 +100,6 @@ const esc = (s) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
 
-const LATEST_START = '<!-- latest-article:start -->'
-const LATEST_END = '<!-- latest-article:end -->'
-const LATEST_CLASS =
-  'inline-flex items-center text-wrap justify-center rounded-xl px-5 py-3 text-sm font-semibold text-navy-600 underline-offset-4 hover:underline dark:text-navy-400'
 
 /**
  * Regenerate the hard-coded "latest article" teaser link on each homepage from
@@ -113,10 +110,10 @@ const LATEST_CLASS =
  */
 const updateHomepageLatest = async (rootDir, { en, el }) => {
   const targets = [
-    { latest: en, file: path.join(rootDir, 'index.html'), href: (s) => `/feed/${s}/`, prefix: 'Latest: ' },
-    { latest: el, file: path.join(rootDir, 'el', 'index.html'), href: (s) => `/el/feed/${s}/`, prefix: 'Τελευταίο άρθρο: ' },
+    { latest: en, file: path.join(rootDir, 'index.html'), href: (s) => `/feed/${s}/`, label: 'Latest' },
+    { latest: el, file: path.join(rootDir, 'el', 'index.html'), href: (s) => `/el/feed/${s}/`, label: 'Τελευταίο άρθρο' },
   ]
-  for (const { latest, file, href, prefix } of targets) {
+  for (const { latest, file, href, label } of targets) {
     if (!latest) continue
     let prev = ''
     try {
@@ -124,18 +121,7 @@ const updateHomepageLatest = async (rootDir, { en, el }) => {
     } catch {
       continue
     }
-    const startIdx = prev.indexOf(LATEST_START)
-    const endIdx = prev.indexOf(LATEST_END)
-    if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) continue
-    const anchor =
-      `\n              <a\n` +
-      `                href="${href(latest.slug)}"\n` +
-      `                class="${LATEST_CLASS}"\n` +
-      `                >${prefix}${esc(latest.title)}</a\n` +
-      `              >\n              `
-    const before = prev.slice(0, startIdx + LATEST_START.length)
-    const after = prev.slice(endIdx)
-    const next = `${before}${anchor}${after}`
+    const next = replaceLatestBlock(prev, renderLatestLink({ href: href(latest.slug), title: latest.title, label }))
     await writeIfChanged(file, next)
   }
 }

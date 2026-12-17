@@ -3,6 +3,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import { SITE } from './site-config.js'
 import { slugifyTag } from './markdown-parser.js'
+import { buildSiteHeader } from './site-header.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const templatesDir = path.join(__dirname, '../../templates')
@@ -447,7 +448,7 @@ export const buildArticleListHtml = async (opts) => {
   const switchUrl = locale === 'en' ? '/el/feed/' : '/feed/'
   const headerInner = buildHeaderInner({ locale, ui, activeFeed: true, switchUrl })
 
-  const mainInner = `<div class="mx-auto w-full max-w-5xl px-4 pb-16 pt-[calc(5rem+env(safe-area-inset-top))] md:px-6 md:pt-24">
+  const mainInner = `<div class="mx-auto w-full max-w-6xl px-4 pb-16 pt-[calc(5rem+env(safe-area-inset-top))] md:px-6 md:pt-24">
     <header class="article-reveal mb-10 max-w-2xl">
       <nav class="text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
         <ol class="flex flex-wrap items-center gap-2">
@@ -566,7 +567,7 @@ export const buildTagListHtml = async (opts) => {
       : '/feed/'
   const headerInner = buildHeaderInner({ locale, ui, activeFeed: true, switchUrl })
 
-  const mainInner = `<div class="mx-auto w-full max-w-5xl px-4 pb-16 pt-[calc(5rem+env(safe-area-inset-top))] md:px-6 md:pt-24">
+  const mainInner = `<div class="mx-auto w-full max-w-6xl px-4 pb-16 pt-[calc(5rem+env(safe-area-inset-top))] md:px-6 md:pt-24">
     <nav class="article-reveal text-sm text-slate-500 dark:text-slate-400" aria-label="Breadcrumb">
       <ol class="flex flex-wrap items-center gap-2">
         <li><a href="${homePrefix(locale) || '/'}" class="font-medium text-navy-600 hover:underline dark:text-navy-400">${esc(ui.breadcrumbHome)}</a></li>
@@ -627,90 +628,8 @@ export const buildTagListHtml = async (opts) => {
 }
 
 /**
- * @param {{ locale: 'en'|'el', ui: typeof SITE.ui.en, activeFeed?: boolean, maxWidthClass?: string, switchUrl?: string }} p
+ * Same header as the homepage (scripts/lib/site-header.js).
+ * @param {{ locale: 'en'|'el', ui?: unknown, activeFeed?: boolean, maxWidthClass?: string, switchUrl?: string }} p
  */
-const buildHeaderInner = ({ locale, ui, activeFeed, maxWidthClass = 'max-w-5xl', switchUrl = locale === 'en' ? '/el/' : '/' }) => {
-  const p = homePrefix(locale)
-  const feedHref = `${p}/feed/`
-  const navClass = (active) =>
-    active
-      ? 'glass rounded-xl px-3 py-2 text-sm font-semibold text-navy-800 ring-2 ring-navy-500/35 dark:bg-sky-500/10 dark:text-white dark:ring-sky-400/45'
-      : 'glass glass-hover rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy-500/25 dark:text-slate-200 dark:hover:text-white'
-
-  const overview = `${p}/#hero`
-  const about = `${p}/#about`
-  const work = `${p}/#work`
-  const experience = `${p}/#experience`
-  const skills = `${p}/#skills`
-  const contact = `${p}/#contact`
-
-  const langBlock =
-    locale === 'en'
-      ? `<div id="lang-dropdown" class="relative hidden md:block">
-              <button type="button" id="lang-dropdown-trigger" class="glass glass-hover flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy-500/25 dark:text-slate-200 dark:hover:text-white" aria-expanded="false" aria-haspopup="true" aria-controls="lang-dropdown-menu" aria-label="${esc(ui.langLabel)}">
-                <span>EN</span>
-                <svg id="lang-dropdown-chevron" class="h-4 w-4 shrink-0 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-              </button>
-              <div id="lang-dropdown-menu" class="lang-dropdown-menu absolute right-0 top-full z-50 mt-2 min-w-[140px] overflow-hidden rounded-2xl shadow-xl ring-1 ring-white/25 opacity-0 pointer-events-none invisible transition-opacity duration-150 ease-out dark:ring-slate-500/25" role="menu" aria-label="${esc(ui.langLabel)}">
-                <div class="glass-card flex flex-col p-1.5">
-                  <span role="menuitem" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400" aria-current="true">${esc(ui.langCurrent)}</span>
-                  <a href="${switchUrl}" role="menuitem" class="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50" aria-label="${esc(ui.langEl)}">${esc(ui.langEl)}</a>
-                </div>
-              </div>
-            </div>`
-      : `<div id="lang-dropdown" class="relative hidden md:block">
-              <button type="button" id="lang-dropdown-trigger" class="glass glass-hover flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-navy-500/25 dark:text-slate-200 dark:hover:text-white" aria-expanded="false" aria-haspopup="true" aria-controls="lang-dropdown-menu" aria-label="${esc(ui.langLabel)}">
-                <span>ΕΛ</span>
-                <svg id="lang-dropdown-chevron" class="h-4 w-4 shrink-0 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-              </button>
-              <div id="lang-dropdown-menu" class="lang-dropdown-menu absolute right-0 top-full z-50 mt-2 min-w-[140px] overflow-hidden rounded-2xl shadow-xl ring-1 ring-white/25 opacity-0 pointer-events-none invisible transition-opacity duration-150 ease-out dark:ring-slate-500/25" role="menu" aria-label="${esc(ui.langLabel)}">
-                <div class="glass-card flex flex-col p-1.5">
-                  <span role="menuitem" class="rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-500 dark:text-slate-400" aria-current="true">${esc(ui.langCurrent)}</span>
-                  <a href="${switchUrl}" role="menuitem" class="rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50" aria-label="${esc(ui.langEn)}">${esc(ui.langEn)}</a>
-                </div>
-              </div>
-            </div>`
-
-  return `<div class="pointer-events-auto mx-auto flex w-full ${maxWidthClass} items-center justify-between px-4 py-3 md:py-4 md:px-6">
-          <a href="${overview}" class="glass glass-hover group inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 hover:text-slate-900 dark:text-slate-200 dark:hover:text-white" aria-label="${esc(ui.breadcrumbHome)}">
-            <span class="h-2 w-2 rounded-full bg-navy-500"></span>
-            LF
-          </a>
-          <div class="flex items-center gap-2">
-            <nav class="hidden items-center gap-2 md:flex" aria-label="${esc(ui.navLabel)}">
-              <a class="${navClass(false)}" href="${overview}">${esc(ui.navOverview)}</a>
-              <a class="${navClass(false)}" href="${about}">${esc(ui.navAbout)}</a>
-              <a class="${navClass(false)}" href="${work}">${esc(ui.navWork)}</a>
-              <a class="${navClass(false)}" href="${experience}">${esc(ui.navExperience)}</a>
-              <a class="${navClass(false)}" href="${skills}">${esc(ui.navSkills)}</a>
-              <a class="${navClass(activeFeed)}" href="${feedHref}">${esc(ui.navFeed)}</a>
-              <a class="${navClass(false)}" href="${contact}">${esc(ui.navContact)}</a>
-            </nav>
-            ${langBlock}
-            <button id="theme-toggle" type="button" class="glass-btn hidden h-10 w-10 items-center justify-center rounded-xl transition-colors focus:outline-none focus:ring-2 focus:ring-navy-500/25 md:inline-flex" aria-label="${esc(ui.themeToggle)}">
-              <svg id="theme-icon-sun" class="h-5 w-5 text-slate-700 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" /></svg>
-              <svg id="theme-icon-moon" class="hidden h-5 w-5 text-slate-200 dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
-            </button>
-            <div id="speed-dial" class="relative md:hidden">
-              <button id="speed-dial-trigger" type="button" class="glass-btn flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition-transform focus:outline-none focus:ring-2 focus:ring-navy-500/25" aria-expanded="false" aria-label="${esc(ui.openMenu)}" aria-haspopup="true" aria-controls="speed-dial-menu">
-                <svg id="speed-dial-icon-menu" class="h-5 w-5 text-slate-700 dark:text-slate-200" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm0 6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm0 6a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" /></svg>
-                <svg id="speed-dial-icon-close" class="hidden h-5 w-5 text-slate-700 dark:text-slate-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6" /></svg>
-              </button>
-              <div id="speed-dial-menu" class="speed-dial-menu absolute top-full right-0 mt-2 min-w-[200px] z-50 overflow-hidden rounded-2xl shadow-xl ring-1 ring-white/25 opacity-0 pointer-events-none invisible dark:ring-slate-500/25" role="menu" aria-label="${esc(ui.menuAria)}">
-                <div class="glass-card flex flex-col p-1.5 max-h-[70dvh] overflow-y-auto">
-                  <a href="${overview}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.navOverview)}</a>
-                  <a href="${about}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.navAbout)}</a>
-                  <a href="${work}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.navWork)}</a>
-                  <a href="${experience}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.navExperience)}</a>
-                  <a href="${skills}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.navSkills)}</a>
-                  <a href="${feedHref}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-navy-800 transition-colors hover:bg-white/50 dark:bg-sky-500/10 dark:text-white dark:hover:bg-slate-800/50">${esc(ui.navFeed)}</a>
-                  <a href="${contact}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.navContact)}</a>
-                  <div class="my-1 h-px bg-slate-200/80 dark:bg-slate-600/50" aria-hidden="true"></div>
-                  ${locale === 'en' ? `<a href="${switchUrl}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.langEl)}</a>` : `<a href="${switchUrl}" role="menuitem" class="speed-dial-item w-full rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50">${esc(ui.langEn)}</a>`}
-                  <button type="button" id="speed-dial-theme" class="speed-dial-item flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold text-slate-700 transition-colors hover:bg-white/50 dark:text-slate-200 dark:hover:bg-slate-800/50" role="menuitem" aria-label="${esc(ui.themeToggle)}"><span>${esc(ui.themeMenu)}</span></button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>`
-}
+const buildHeaderInner = ({ locale, activeFeed, switchUrl }) =>
+  buildSiteHeader({ locale, onHome: false, active: activeFeed ? 'feed' : null, switchUrl })
