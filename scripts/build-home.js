@@ -179,7 +179,7 @@ const ghostButton = (href, label, icon) =>
 const renderProjectCard = (key, p, C, i) => {
   const t = loc(p, C.htmlLang)
   const repo = p.repo && p.repoPublic ? ghostButton(p.repo, C.work.repo, ICON.githubSmall) : ''
-  return `<article class="card card-lift spotlight${p.image ? '' : ' card-tinted'} group relative flex flex-col overflow-hidden" data-reveal="card" style="--d:${(i % 2) * 110}ms">
+  return `<article class="card card-app card-lift spotlight group relative flex flex-col overflow-hidden" data-reveal="card" style="--d:${(i % 2) * 110}ms">
               ${
                 p.image
                   ? `<div class="card-media relative aspect-[2/1] overflow-hidden bg-slate-100 dark:bg-slate-800">
