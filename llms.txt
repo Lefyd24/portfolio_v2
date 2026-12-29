@@ -26,6 +26,7 @@ Since 2022 I have worked at Mitsis Group, moving from Business Analyst to Busine
 
 - [Konxa Experiences](https://konxa.gr/): Eco and agrotourism website for an experience business in Halkidiki. A fast React site with a Git-backed CMS the client edits directly, deployed on Cloudflare Pages.
 - [George Karaviotis Law Firm](https://karaviotislaw.gr/): Bilingual (EN/EL) website for an EU-qualified law firm in Heraklion, Crete, covering corporate, M&A, real estate, immigration, environmental and labour law. Contact form runs on Cloudflare Functions.
+- [Noni Rizopoulou](https://noni-rizopoulou.org/): Website for Noni Rizopoulou and her project The Meta Ethics Tabula, an interdisciplinary archive on technology, philosophy and ethics. Its five areas are books on a shelf, and the content is managed in Sanity.
 
 ## Internal platforms at Mitsis Group (private)
 

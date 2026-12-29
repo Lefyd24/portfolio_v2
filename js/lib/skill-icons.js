@@ -19,6 +19,7 @@ export const SKILL_ICONS = {
   css3: { id: 'logos:css-3' },
   bootstrap: { id: 'logos:bootstrap' },
   'pages cms': { id: 'simple-icons:markdown', mono: ['#0f172a', '#e2e8f0'] },
+  sanity: { id: 'simple-icons:sanity', mono: ['#0f172a', '#e2e8f0'] },
   'sql server': { id: 'devicon:microsoftsqlserver' },
   'azure sql (edw)': { id: 'devicon:microsoftsqlserver' },
   mysql: { id: 'logos:mysql' },

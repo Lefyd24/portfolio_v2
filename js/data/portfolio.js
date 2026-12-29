@@ -213,6 +213,43 @@ export const PORTFOLIO = {
         ],
       },
     },
+    noni: {
+      type: 'websites',
+      url: 'https://noni-rizopoulou.org/',
+      repo: 'https://github.com/Lefyd24/Noni',
+      repoPublic: false,
+      image: '/public/projects/noni-rizopoulou/home.webp',
+      en: {
+        title: 'Noni Rizopoulou',
+        summary:
+          'Website for Noni Rizopoulou and her project The Meta Ethics Tabula, an interdisciplinary archive on technology, philosophy and ethics. Its five areas are books on a shelf, and the content is managed in Sanity.',
+        tags: ['React', 'Vite', 'TypeScript', 'Sanity', 'Cloudflare Pages'],
+        description:
+          'Website for an academic and author at the University of Crete, designed around one idea: the project as a bookshelf. Each of the five areas is a book with its own colour, and the shelf is the way into the site. Entries, projects, courses and books are managed in a dedicated Sanity Studio.',
+        details: [
+          'Bookshelf navigation: one book and one colour per area, carried through every page',
+          'Sanity Studio set up for entries, projects, courses and books',
+          'Dark and light themes, with the reader’s choice remembered',
+          'Static HTML per page, structured data and llms.txt for search and AI assistants',
+          'Contact form on Cloudflare Functions; embedded videos load only when asked',
+        ],
+      },
+      el: {
+        title: 'Noni Rizopoulou',
+        summary:
+          'Ιστοσελίδα της Noni Rizopoulou για το έργο της The Meta Ethics Tabula, ένα διεπιστημονικό αρχείο για την τεχνολογία, τη φιλοσοφία και την ηθική. Οι πέντε ενότητες είναι βιβλία σε ένα ράφι και το περιεχόμενο ενημερώνεται μέσα από το Sanity.',
+        tags: ['React', 'Vite', 'TypeScript', 'Sanity', 'Cloudflare Pages'],
+        description:
+          'Ιστοσελίδα ακαδημαϊκού και συγγραφέα στο Πανεπιστήμιο Κρήτης, σχεδιασμένη γύρω από μία ιδέα: το έργο ως βιβλιοθήκη. Κάθε μία από τις πέντε ενότητες είναι ένα βιβλίο με δικό του χρώμα, και το ράφι είναι η είσοδος στο site. Κείμενα, έργα, μαθήματα και βιβλία ενημερώνονται μέσα από ένα Sanity Studio φτιαγμένο για το έργο.',
+        details: [
+          'Πλοήγηση σαν ράφι: ένα βιβλίο και ένα χρώμα ανά ενότητα, σε όλες τις σελίδες',
+          'Sanity Studio για κείμενα, έργα, μαθήματα και βιβλία',
+          'Σκούρο και φωτεινό θέμα, με απομνημόνευση της επιλογής του αναγνώστη',
+          'Στατικό HTML ανά σελίδα, structured data και llms.txt για μηχανές αναζήτησης και AI',
+          'Φόρμα επικοινωνίας σε Cloudflare Functions· τα βίντεο φορτώνουν μόνο όταν το ζητήσει ο αναγνώστης',
+        ],
+      },
+    },
     budget: {
       type: 'saas',
       repo: 'https://github.com/MitsisDevelopment/MitsisBudget',

@@ -176,14 +176,18 @@ const liveButton = (href, label) =>
 const ghostButton = (href, label, icon) =>
   `<a class="chip-ghost relative z-10" href="${esc(href)}" target="_blank" rel="noopener">${icon}<span>${esc(label)}</span></a>`
 
-const renderProjectCard = (key, p, C, i) => {
+/* `solo`: the card is alone on its row, so it spans both columns; with an image,
+   the image sits beside the text from lg up instead of growing to full width. */
+const renderProjectCard = (key, p, C, i, solo) => {
   const t = loc(p, C.htmlLang)
   const repo = p.repo && p.repoPublic ? ghostButton(p.repo, C.work.repo, ICON.githubSmall) : ''
-  return `<article class="card card-app card-lift spotlight group relative flex flex-col overflow-hidden" data-reveal="card" style="--d:${(i % 2) * 110}ms">
+  const span = solo ? ` md:col-span-2${p.image ? ' lg:grid lg:grid-cols-[1.2fr_1fr]' : ''}` : ''
+  const media = solo ? ' lg:aspect-auto lg:min-h-[266px]' : ''
+  return `<article class="card card-app card-lift spotlight group relative flex flex-col overflow-hidden${span}" data-reveal="card" style="--d:${(i % 2) * 110}ms">
               ${
                 p.image
-                  ? `<div class="card-media relative aspect-[2/1] overflow-hidden bg-slate-100 dark:bg-slate-800">
-                <img class="h-full w-full object-cover object-top" src="${esc(p.image)}" alt="${esc(C.work.screenshotAlt(t.title))}" width="1200" height="600" loading="lazy" decoding="async" />
+                  ? `<div class="card-media relative aspect-[2/1] overflow-hidden bg-slate-100 dark:bg-slate-800${media}">
+                <img class="absolute inset-0 h-full w-full object-cover object-top" src="${esc(p.image)}" alt="${esc(C.work.screenshotAlt(t.title))}" width="1200" height="600" loading="lazy" decoding="async" />
                 <span class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-900/25 to-transparent" aria-hidden="true"></span>
               </div>`
                   : ''
@@ -221,7 +225,7 @@ const renderWork = (C) => {
               <span class="h-px flex-1 bg-slate-200 dark:bg-slate-800" aria-hidden="true"></span>
             </div>
             <div class="mt-5 grid gap-4 md:grid-cols-2">
-              ${items.map(([k, p], i) => renderProjectCard(k, p, C, i)).join('\n              ')}
+              ${items.map(([k, p], i) => renderProjectCard(k, p, C, i, i === items.length - 1 && i % 2 === 0)).join('\n              ')}
             </div>
           </div>`
   }
